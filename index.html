@@ -5,7 +5,7 @@
 <title>PaperForge Studio · Twój projekt. Twoja marka.</title>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.js"}}</script>
 <style>
-:root{--ink:#12233c;--muted:#637891;--line:#d6e0eb;--blue:#2457d6;--purple:#8157e8;--canvas:#f2f5f8}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}[hidden]{display:none!important}header{height:64px;background:#0d1e30;color:#fff;display:flex;align-items:center;padding:0 28px;justify-content:space-between}header b{letter-spacing:.03em}header span{color:#c5d9ef;font-size:13px}.status{font-size:12px;padding:6px 10px;border:1px solid #466b93;border-radius:99px;color:#d9ecff}.app{min-height:calc(100vh - 64px);display:grid;grid-template-columns:190px minmax(580px,1fr) 288px}.products{border-right:1px solid var(--line);padding:18px 12px;background:#fff}.products h2{font-size:17px;margin:0 8px 10px}.products p{font-size:12px;color:var(--muted);margin:0 8px 18px}.product{width:100%;display:flex;gap:9px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;margin:7px 0;padding:10px;color:var(--ink)}.product.active{border:2px solid var(--blue);background:#eff5ff}.product strong,.product small{display:block}.product small{font-size:11px;color:var(--muted)}.num{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;background:#e9f0f7;color:#36516f;font-size:12px;font-weight:800;flex:none}.product.active .num{background:var(--blue);color:#fff}.main{min-width:0;background:var(--canvas);padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}.top h1{font-size:19px;margin:0}.top p{margin:2px 0 0;color:var(--muted);font-size:13px}.switches{display:flex;gap:6px}.switches button{border:1px solid #b9cde3;border-radius:7px;padding:8px 12px;background:#fff;color:#174477;font-weight:700}.switches button.active{background:var(--blue);border-color:var(--blue);color:#fff}.editor{position:relative;height:min(74vh,720px);min-height:540px;border:1px solid #cbd9e7;border-radius:14px;background:#eaf0f6;overflow:hidden;display:grid;place-items:center;padding:48px 16px 68px}.canvas-note{position:absolute;top:14px;left:14px;z-index:4;background:#ffffffde;border:1px solid #dce7f0;border-radius:7px;padding:7px 10px;color:#526d88;font-size:12px}.zoom{position:absolute;right:14px;top:14px;z-index:4;background:#fff;border:1px solid #dce7f0;border-radius:7px;padding:7px 10px;color:#526d88;font-size:12px}.artboard{position:relative;container-type:inline-size;width:min(90%,960px);max-height:100%;aspect-ratio:1960/1494;background:#fff url('assets/papers-front-back.svg') center/contain no-repeat;box-shadow:0 18px 38px #17375820;overflow:hidden}.artboard::before{content:"WYKROJNIK · PROJEKT 2D";position:absolute;left:12px;top:10px;z-index:1;padding:5px 8px;border-radius:5px;background:#ffffffe8;color:#48617c;font-size:10px;font-weight:800;letter-spacing:.08em}.object{position:absolute;touch-action:none;user-select:none;cursor:grab;transform-origin:center;min-width:32px;min-height:26px}.object:active{cursor:grabbing}.object.selected{outline:2px solid var(--purple);outline-offset:4px}.object.selected::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--purple);right:-9px;bottom:-9px}.text-object{display:grid;place-items:center;text-align:center;color:#17233e;font:800 2cqw/1.05 Arial,sans-serif;white-space:pre-wrap}.logo-object{background-position:center;background-repeat:no-repeat;background-size:contain}.object-label{position:absolute;left:0;top:-23px;padding:3px 6px;border-radius:4px;background:var(--purple);color:#fff;font-size:10px;white-space:nowrap;display:none}.selected .object-label{display:block}.toolbar{position:absolute;z-index:5;left:50%;bottom:14px;translate:-50%;display:flex;gap:7px;padding:8px;background:#ffffffed;border:1px solid #d4e0ec;border-radius:10px;box-shadow:0 5px 18px #27466325}.tool{border:0;background:#fff;color:#24405f;border-radius:6px;padding:8px 11px;font-weight:700}.tool:hover{background:#edf4ff;color:#164aa7}.properties{border-left:1px solid var(--line);padding:18px;background:#fff}.properties h2{font-size:15px;letter-spacing:.05em;margin:0 0 14px}.group{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:17px}.group h3{font-size:13px;margin:0 0 9px}.field{display:block;margin:10px 0 4px;font-size:12px;font-weight:800}.input{width:100%;padding:10px;border:1px solid #aec2d8;border-radius:7px}.row{display:flex;gap:8px}.row>*{flex:1}.range{width:100%;accent-color:var(--purple)}.upload{display:block;text-align:center;padding:12px;border:1px dashed #85a7cd;border-radius:8px;color:#1956a3;font-size:13px;font-weight:700}.upload small{display:block;color:#6683a4;font-weight:400;margin-top:4px}.mini3d{height:164px;border:1px solid #d5e1ec;border-radius:10px;background:radial-gradient(circle,#fff,#edf3f7);overflow:hidden;position:relative}.mini3d model-viewer{width:100%;height:100%;display:block}.mini3d small{position:absolute;left:8px;bottom:7px;background:#ffffffde;border-radius:4px;padding:3px 6px;color:#526d88;font-size:10px}.secondary,.primary{width:100%;padding:10px;border-radius:7px;font-weight:800;margin-top:8px}.primary{border:0;color:#fff;background:var(--blue)}.secondary{border:1px solid var(--blue);background:#fff;color:var(--blue)}.empty{color:#687e96;font-size:13px;padding:10px;background:#f7f9fb;border-radius:7px}@media(max-width:1000px){.app{grid-template-columns:160px 1fr}.properties{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.properties .group{border:0;margin:0;padding:0}}@media(max-width:680px){header{padding:0 12px}.app{grid-template-columns:1fr}.products{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow:auto}.products h2,.products p{display:none}.product{min-width:210px}.main{padding:12px}.top{align-items:flex-start}.editor{min-height:480px}.artboard{width:96%}.properties{display:block}.properties .group{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:17px}}
+:root{--ink:#12233c;--muted:#637891;--line:#d6e0eb;--blue:#2457d6;--purple:#8157e8;--canvas:#f2f5f8}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}[hidden]{display:none!important}header{height:64px;background:#0d1e30;color:#fff;display:flex;align-items:center;padding:0 28px;justify-content:space-between}header b{letter-spacing:.03em}header span{color:#c5d9ef;font-size:13px}.status{font-size:12px;padding:6px 10px;border:1px solid #466b93;border-radius:99px;color:#d9ecff}.app{min-height:calc(100vh - 64px);display:grid;grid-template-columns:190px minmax(580px,1fr) 288px}.products{border-right:1px solid var(--line);padding:18px 12px;background:#fff}.products h2{font-size:17px;margin:0 8px 10px}.products p{font-size:12px;color:var(--muted);margin:0 8px 18px}.product{width:100%;display:flex;gap:9px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;margin:7px 0;padding:10px;color:var(--ink)}.product.active{border:2px solid var(--blue);background:#eff5ff}.product strong,.product small{display:block}.product small{font-size:11px;color:var(--muted)}.num{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;background:#e9f0f7;color:#36516f;font-size:12px;font-weight:800;flex:none}.product.active .num{background:var(--blue);color:#fff}.main{min-width:0;background:var(--canvas);padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}.top h1{font-size:19px;margin:0}.top p{margin:2px 0 0;color:var(--muted);font-size:13px}.switches{display:flex;gap:6px}.switches button{border:1px solid #b9cde3;border-radius:7px;padding:8px 12px;background:#fff;color:#174477;font-weight:700}.switches button.active{background:var(--blue);border-color:var(--blue);color:#fff}.editor{position:relative;height:min(74vh,720px);min-height:540px;border:1px solid #cbd9e7;border-radius:14px;background:#eaf0f6;overflow:hidden;display:grid;place-items:center;padding:48px 16px 68px}.canvas-note{position:absolute;top:14px;left:14px;z-index:4;background:#ffffffde;border:1px solid #dce7f0;border-radius:7px;padding:7px 10px;color:#526d88;font-size:12px}.zoom{position:absolute;right:14px;top:14px;z-index:4;background:#fff;border:1px solid #dce7f0;border-radius:7px;padding:7px 10px;color:#526d88;font-size:12px}.artboard{position:relative;container-type:inline-size;width:min(90%,960px);aspect-ratio:1960/1494;background:#fff url('assets/papers-front-back.svg') center/contain no-repeat;box-shadow:0 18px 38px #17375820;overflow:hidden}.artboard::before{content:"WYKROJNIK · PROJEKT 2D";position:absolute;left:12px;top:10px;z-index:1;padding:5px 8px;border-radius:5px;background:#ffffffe8;color:#48617c;font-size:10px;font-weight:800;letter-spacing:.08em}.object{position:absolute;touch-action:none;user-select:none;cursor:grab;transform-origin:center;min-width:32px;min-height:26px}.object:active{cursor:grabbing}.object.selected{outline:2px solid var(--purple);outline-offset:4px}.object.selected::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--purple);right:-9px;bottom:-9px}.text-object{display:grid;place-items:center;text-align:center;color:#17233e;font:800 2cqw/1.05 Arial,sans-serif;white-space:pre-wrap}.logo-object{background-position:center;background-repeat:no-repeat;background-size:contain}.object-label{position:absolute;left:0;top:-23px;padding:3px 6px;border-radius:4px;background:var(--purple);color:#fff;font-size:10px;white-space:nowrap;display:none}.selected .object-label{display:block}.toolbar{position:absolute;z-index:5;left:50%;bottom:14px;translate:-50%;display:flex;gap:7px;padding:8px;background:#ffffffed;border:1px solid #d4e0ec;border-radius:10px;box-shadow:0 5px 18px #27466325}.tool{border:0;background:#fff;color:#24405f;border-radius:6px;padding:8px 11px;font-weight:700}.tool:hover{background:#edf4ff;color:#164aa7}.properties{border-left:1px solid var(--line);padding:18px;background:#fff}.properties h2{font-size:15px;letter-spacing:.05em;margin:0 0 14px}.group{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:17px}.group h3{font-size:13px;margin:0 0 9px}.field{display:block;margin:10px 0 4px;font-size:12px;font-weight:800}.input{width:100%;padding:10px;border:1px solid #aec2d8;border-radius:7px}.row{display:flex;gap:8px}.row>*{flex:1}.range{width:100%;accent-color:var(--purple)}.upload{display:block;text-align:center;padding:12px;border:1px dashed #85a7cd;border-radius:8px;color:#1956a3;font-size:13px;font-weight:700}.upload small{display:block;color:#6683a4;font-weight:400;margin-top:4px}.mini3d{height:164px;border:1px solid #d5e1ec;border-radius:10px;background:radial-gradient(circle,#fff,#edf3f7);overflow:hidden;position:relative}.mini3d model-viewer{width:100%;height:100%;display:block}.mini3d small{position:absolute;left:8px;bottom:7px;background:#ffffffde;border-radius:4px;padding:3px 6px;color:#526d88;font-size:10px}.secondary,.primary{width:100%;padding:10px;border-radius:7px;font-weight:800;margin-top:8px}.primary{border:0;color:#fff;background:var(--blue)}.secondary{border:1px solid var(--blue);background:#fff;color:var(--blue)}.empty{color:#687e96;font-size:13px;padding:10px;background:#f7f9fb;border-radius:7px}@media(max-width:1000px){.app{grid-template-columns:160px 1fr}.properties{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.properties .group{border:0;margin:0;padding:0}}@media(max-width:680px){header{padding:0 12px}.app{grid-template-columns:1fr}.products{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow:auto}.products h2,.products p{display:none}.product{min-width:210px}.main{padding:12px}.top{align-items:flex-start}.editor{min-height:480px}.artboard{width:96%}.properties{display:block}.properties .group{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:17px}}
 /* Neutralna siatka robocza — nie jest elementem nadruku ani teksturą modelu 3D. */
 .artboard{background-color:#fff;background-image:linear-gradient(#dbe6f1 1px,transparent 1px),linear-gradient(90deg,#dbe6f1 1px,transparent 1px);background-size:24px 24px}
 .artboard::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--dieline) center/contain no-repeat;opacity:.75}
@@ -106,17 +106,84 @@ window.emburnDraftStore = (() => {
   uploadGroup.querySelector('.upload').hidden = true; uploadGroup.append(projectUpload);
   const logoButton = document.querySelector('#addLogo');
   logoButton.onclick = () => document.querySelector('#file').click();
+  projectUpload.querySelector('small').textContent = 'Projekt zostanie dopasowany do obszaru wykrojnika z zachowaniem proporcji.';
+  const fitRow = document.createElement('div'); fitRow.className = 'utility-row'; fitRow.style.marginTop = '8px';
+  fitRow.innerHTML = '<button type="button" class="compact-button" data-fit="artboard" title="Obraz w proporcjach arkusza: położony 1:1 na całym arkuszu">Cały arkusz</button><button type="button" class="compact-button" data-fit="shape" title="Dopasowuje kształt grafiki (bez białych marginesów) do wykrojnika">Wg kształtu</button><button type="button" class="compact-button" data-fit="contain" title="Cały projekt widoczny, bez przycinania">Dopasuj całość</button><button type="button" class="compact-button" data-fit="cover" title="Wypełnia cały obszar, nadmiar zostanie przycięty">Wypełnij obszar</button>';
+  uploadGroup.append(fitRow);
+  const setStatus = text => { document.querySelector('#saveStatus').textContent = text; };
+  const loadPicture = src => new Promise(resolve => { const item = new Image(); item.onload = () => resolve(item); item.onerror = () => resolve(null); item.src = src; });
+  /* Obszar wykrojnika = prostokąt otaczający widoczne piksele maski (spad). */
+  const maskBoxCache = new Map();
+  async function maskBox(src, W, H) {
+    const key = src + '|' + W + 'x' + H; if (maskBoxCache.has(key)) return maskBoxCache.get(key);
+    let box = { x: 0, y: 0, w: W, h: H };
+    const mask = await loadPicture(src);
+    if (mask) {
+      try {
+        const k = 2, cw = Math.round(W / k), ch = Math.round(H / k), c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(mask, 0, 0, cw, ch);
+        const d = g.getImageData(0, 0, cw, ch).data; let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 >= x0 && y1 >= y0) box = { x: x0 * k, y: y0 * k, w: (x1 - x0 + 1) * k, h: (y1 - y0 + 1) * k };
+      } catch (error) { console.warn('Nie udało się odczytać maski wykrojnika:', error); }
+    }
+    maskBoxCache.set(key, box); return box;
+  }
+  function placement() {
+    const where = window.emburnEditor.getContext(), cover = where.product === 'filters' && document.body.dataset.filterKind !== 'papers';
+    return { where, W: cover ? 2481 : 1960, H: cover ? 1612 : 1494, maskSrc: cover ? 'assets/cover-mask.svg' : 'assets/bleed-mask.svg' };
+  }
+  /* Prostokąt faktycznej grafiki w obrazie (bez przezroczystych i białych marginesów), jako ułamki obrazu. */
+  function contentBox(picture) {
+    const full = { fx: 0, fy: 0, fw: 1, fh: 1 };
+    try {
+      const k = Math.min(1, 600 / Math.max(picture.naturalWidth, picture.naturalHeight)), cw = Math.max(1, Math.round(picture.naturalWidth * k)), ch = Math.max(1, Math.round(picture.naturalHeight * k));
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(picture, 0, 0, cw, ch);
+      const d = g.getImageData(0, 0, cw, ch).data; let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = (y * cw + x) * 4; if (d[i + 3] > 8 && !(d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      if (x1 < x0 || y1 < y0) return full;
+      return { fx: x0 / cw, fy: y0 / ch, fw: (x1 - x0 + 1) / cw, fh: (y1 - y0 + 1) / ch };
+    } catch (error) { return full; }
+  }
+  const hasMargins = cb => cb.fw < 0.97 || cb.fh < 0.97;
+  /* Obraz o proporcjach arkusza (eksport całego artboardu) kładziemy 1:1; inaczej wg kształtu lub w całości. */
+  const defaultMode = (picture, place) => Math.abs((picture.naturalWidth / picture.naturalHeight) / (place.W / place.H) - 1) < 0.015 ? 'artboard' : (hasMargins(contentBox(picture)) ? 'shape' : 'contain');
+  async function fitFrame(picture, mode, place) {
+    const box = await maskBox(place.maskSrc, place.W, place.H), iw = picture.naturalWidth, ih = picture.naturalHeight;
+    let w, h, x, y;
+    if (mode === 'artboard') { return { x: 0, y: 0, w: 100, h: 100, scale: 100, rotate: 0 }; }
+    if (mode === 'shape') {
+      const cb = contentBox(picture), cwPx = cb.fw * iw, chPx = cb.fh * ih, s = Math.min(box.w / cwPx, box.h / chPx);
+      w = iw * s; h = ih * s;
+      x = box.x + box.w / 2 - (cb.fx + cb.fw / 2) * w; y = box.y + box.h / 2 - (cb.fy + cb.fh / 2) * h;
+    } else {
+      const ar = iw / ih, boxAr = box.w / box.h, fitWidth = mode === 'cover' ? ar < boxAr : ar > boxAr;
+      if (fitWidth) { w = box.w; h = w / ar; } else { h = box.h; w = h * ar; }
+      x = box.x + box.w / 2 - w / 2; y = box.y + box.h / 2 - h / 2;
+    }
+    return { x: x / place.W * 100, y: y / place.H * 100, w: w / place.W * 100, h: h / place.H * 100, scale: 100, rotate: 0 };
+  }
   projectUpload.querySelector('input').addEventListener('change', event => {
-    const file=event.target.files?.[0]; if(!file)return;
-    const reader=new FileReader(); reader.onload=()=>{const picture=new Image();picture.onload=()=>{
-      if(!picture.width||!picture.height)return;
-      const api=window.emburnEditor, state=api.getState(), where=api.getContext();
-      const list=state[where.product][where.side];
-      const existingIdx=list.findIndex(item=>item.isProjectArtwork);
-      if(existingIdx!==-1)list.splice(existingIdx,1);
-      list.unshift({id:'projekt-'+Date.now(),type:'logo',isProjectArtwork:true,src:reader.result,x:0,y:0,w:100,h:100,scale:100,rotate:0,color:'#18243d',name:'Projekt wykrojnika'});
-      api.setState(state);document.querySelector('#saveStatus').textContent='Dopasowano projekt do wykrojnika';
-    };picture.onerror=()=>{document.querySelector('#saveStatus').textContent='Nie można odczytać obrazu projektu';};picture.src=reader.result;};reader.readAsDataURL(file); event.target.value='';
+    const file = event.target.files?.[0]; if (!file) return;
+    const reader = new FileReader(); reader.onload = async () => {
+      const picture = await loadPicture(reader.result);
+      if (!picture || !picture.naturalWidth || !picture.naturalHeight) { setStatus('Nie można odczytać obrazu projektu'); return; }
+      const place = placement(), frame = await fitFrame(picture, defaultMode(picture, place), place);
+      const api = window.emburnEditor, state = api.getState(), list = state[place.where.product][place.where.side];
+      const existingIdx = list.findIndex(item => item.isProjectArtwork); if (existingIdx !== -1) list.splice(existingIdx, 1);
+      list.unshift({ id: 'projekt-' + Date.now(), type: 'logo', isProjectArtwork: true, src: reader.result, ...frame, color: '#18243d', name: 'Projekt wykrojnika' });
+      api.setState(state); setStatus('Dopasowano projekt do wykrojnika');
+    };
+    reader.readAsDataURL(file); event.target.value = '';
+  });
+  fitRow.addEventListener('click', async event => {
+    const button = event.target.closest('[data-fit]'); if (!button) return;
+    const api = window.emburnEditor, state = api.getState(), place = placement();
+    const item = (state[place.where.product]?.[place.where.side] || []).find(o => o.isProjectArtwork);
+    if (!item) { setStatus('Najpierw wstaw projekt'); return; }
+    const picture = await loadPicture(item.src); if (!picture) return;
+    Object.assign(item, await fitFrame(picture, button.dataset.fit, place));
+    api.setState(state); setStatus({artboard:'Projekt położony 1:1 na arkuszu',cover:'Projekt wypełnia obszar wykrojnika',shape:'Kształt projektu dopasowany do wykrojnika',contain:'Projekt dopasowany w całości'}[button.dataset.fit]);
   });
   const backgroundPanel = document.createElement('section');
   backgroundPanel.className = 'group background-studio';
@@ -524,6 +591,28 @@ window.emburnDraftStore = (() => {
   function layout(){const filters=isSet();kinds.hidden=!filters;panel.hidden=!filters;setButton.hidden=!filters;calibrationButton.hidden=true;view.querySelector('[data-b-view="3d"]').hidden=filters;if(!filters&&visible==='set')setView('2d');update2d()}
   view.onclick=event=>{const button=event.target.closest('[data-b-view]');if(button)setView(button.dataset.bView)};kinds.onclick=event=>{const button=event.target.closest('[data-b-kind]');if(!button)return;saveBuffer();kind=button.dataset.bKind;document.body.dataset.filterKind=kind;kinds.querySelectorAll('[data-b-kind]').forEach(item=>item.classList.toggle('active',item===button));loadBuffer();update2d();schedule(true)};setButton.onclick=()=>setView('set');calibrationButton.onclick=()=>{calibration=!calibration;calibrationButton.classList.toggle('active',calibration);calibrationButton.textContent=calibration?'Wyłącz kalibrację':'Kalibracja UV';if(calibration)setView('set');schedule(true)};panel.onclick=event=>{const button=event.target.closest('[data-filter]');if(button)setColor(button.dataset.filter)};
   document.addEventListener('click',event=>{if(!event.target.closest('[data-product],[data-side]'))return;const wasSet=isSet();if(wasSet)saveBuffer();const switchProduct=!!event.target.closest('[data-product]');if(switchProduct){kind='cover';document.body.dataset.filterKind=kind;kinds.querySelectorAll('[data-b-kind]').forEach(item=>item.classList.toggle('active',item.dataset.bKind===kind))}setTimeout(()=>{if(isSet())loadBuffer();layout();if(switchProduct||(visible==='set'&&!isSet()))setView('2d');schedule(true)},0)},true);document.addEventListener('projectchange',()=>{if(isSet()&&!applying)saveBuffer();schedule()});setColor(filterColor);layout();schedule(true)
+})();
+</script>
+<script>
+/* Artboard zawsze w poprawnych proporcjach — dopasowany do dostępnego miejsca w edytorze (bez ściskania w pionie). */
+(() => {
+  const editor = document.querySelector('#editor'), art = document.querySelector('#artboard');
+  if (!editor || !art) return;
+  function ratio() { const m = String(art.style.aspectRatio || '1960 / 1494').match(/([\d.]+)\s*\/\s*([\d.]+)/); return m ? m[1] / m[2] : 1960 / 1494; }
+  function fitArtboard() {
+    if (editor.classList.contains('view-3d')) return;
+    const cs = getComputedStyle(editor), pad = side => parseFloat(cs['padding' + side]) || 0;
+    const availW = editor.clientWidth - pad('Left') - pad('Right'), availH = editor.clientHeight - pad('Top') - pad('Bottom');
+    if (availW <= 0 || availH <= 0) return;
+    const width = Math.max(120, Math.min(availW * 0.9, 960, availH * ratio()));
+    const value = width.toFixed(2) + 'px';
+    if (art.style.width !== value) { art.style.width = value; window.dispatchEvent(new Event('resize')); }
+  }
+  new ResizeObserver(fitArtboard).observe(editor);
+  new MutationObserver(fitArtboard).observe(art, { attributes: true, attributeFilter: ['style'] });
+  new MutationObserver(() => setTimeout(fitArtboard, 0)).observe(editor, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('click', () => setTimeout(fitArtboard, 0));
+  fitArtboard();
 })();
 </script>
 </body></html>
