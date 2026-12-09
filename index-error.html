@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaperForge Studio · Twój projekt. Twoja marka.</title>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.js"}}</script>
+<style>
+:root{--ink:#12233c;--muted:#637891;--line:#d6e0eb;--blue:#2457d6;--purple:#8157e8;--canvas:#f2f5f8}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}[hidden]{display:none!important}header{height:64px;background:#0d1e30;color:#fff;display:flex;align-items:center;padding:0 28px;justify-content:space-between}header b{letter-spacing:.03em}header span{color:#c5d9ef;font-size:13px}.status{font-size:12px;padding:6px 10px;border:1px solid #466b93;border-radius:99px;color:#d9ecff}.app{min-height:calc(100vh - 64px);display:grid;grid-template-columns:190px minmax(580px,1fr) 288px}.products{border-right:1px solid var(--line);padding:18px 12px;background:#fff}.products h2{font-size:17px;margin:0 8px 10px}.products p{font-size:12px;color:var(--muted);margin:0 8px 18px}.product{width:100%;display:flex;gap:9px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;margin:7px 0;padding:10px;color:var(--ink)}.product.active{border:2px solid var(--blue);background:#eff5ff}.product strong,.product small{display:block}.product small{font-size:11px;color:var(--muted)}.num{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;background:#e9f0f7;color:#36516f;font-size:12px;font-weight:800;flex:none}.product.active .num{background:var(--blue);color:#fff}.main{min-width:0;background:var(--canvas);padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}.top h1{font-size:19px;margin:0}.top p{margin:2px 0 0;color:var(--muted);font-size:13px}.switches{display:flex;gap:6px}.switches button{border:1px solid #b9cde3;border-radius:7px;padding:8px 12px;background:#fff;color:#174477;font-weight:700}.switches button.active{background:var(--blue);border-color:var(--blue);color:#fff}.editor{position:relative;height:min(74vh,720px);min-height:540px;border:1px solid #cbd9e7;border-radius:14px;background:#eaf0f6;overflow:hidden;display:grid;place-items:center;padding:48px 16px 68px}.canvas-note{position:absolute;top:14px;left:14px;z-index:4;background:#ffffffde;border:1px solid #dce7f0;border-radius:7px;padding:7px 10px;color:#526d88;font-size:12px}.zoom{position:absolute;right:14px;top:14px;z-index:4;background:#fff;border:1px solid #dce7f0;border-radius:7px;padding:7px 10px;color:#526d88;font-size:12px}.artboard{position:relative;container-type:inline-size;width:min(90%,960px);aspect-ratio:1960/1494;background:#fff url('assets/papers-front-back.svg') center/contain no-repeat;box-shadow:0 18px 38px #17375820;overflow:hidden}.artboard::before{content:"WYKROJNIK · PROJEKT 2D";position:absolute;left:12px;top:10px;z-index:1;padding:5px 8px;border-radius:5px;background:#ffffffe8;color:#48617c;font-size:10px;font-weight:800;letter-spacing:.08em}.object{position:absolute;touch-action:none;user-select:none;cursor:grab;transform-origin:center;min-width:32px;min-height:26px}.object:active{cursor:grabbing}.object.selected{outline:2px solid var(--purple);outline-offset:4px}.object.selected::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--purple);right:-9px;bottom:-9px}.text-object{display:grid;place-items:center;text-align:center;color:#17233e;font:800 2cqw/1.05 Arial,sans-serif;white-space:pre-wrap}.logo-object{background-position:center;background-repeat:no-repeat;background-size:contain}.object-label{position:absolute;left:0;top:-23px;padding:3px 6px;border-radius:4px;background:var(--purple);color:#fff;font-size:10px;white-space:nowrap;display:none}.selected .object-label{display:block}.toolbar{position:absolute;z-index:5;left:50%;bottom:14px;translate:-50%;display:flex;gap:7px;padding:8px;background:#ffffffed;border:1px solid #d4e0ec;border-radius:10px;box-shadow:0 5px 18px #27466325}.tool{border:0;background:#fff;color:#24405f;border-radius:6px;padding:8px 11px;font-weight:700}.tool:hover{background:#edf4ff;color:#164aa7}.properties{border-left:1px solid var(--line);padding:18px;background:#fff}.properties h2{font-size:15px;letter-spacing:.05em;margin:0 0 14px}.group{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:17px}.group h3{font-size:13px;margin:0 0 9px}.field{display:block;margin:10px 0 4px;font-size:12px;font-weight:800}.input{width:100%;padding:10px;border:1px solid #aec2d8;border-radius:7px}.row{display:flex;gap:8px}.row>*{flex:1}.range{width:100%;accent-color:var(--purple)}.upload{display:block;text-align:center;padding:12px;border:1px dashed #85a7cd;border-radius:8px;color:#1956a3;font-size:13px;font-weight:700}.upload small{display:block;color:#6683a4;font-weight:400;margin-top:4px}.mini3d{height:164px;border:1px solid #d5e1ec;border-radius:10px;background:radial-gradient(circle,#fff,#edf3f7);overflow:hidden;position:relative}.mini3d model-viewer{width:100%;height:100%;display:block}.mini3d small{position:absolute;left:8px;bottom:7px;background:#ffffffde;border-radius:4px;padding:3px 6px;color:#526d88;font-size:10px}.secondary,.primary{width:100%;padding:10px;border-radius:7px;font-weight:800;margin-top:8px}.primary{border:0;color:#fff;background:var(--blue)}.secondary{border:1px solid var(--blue);background:#fff;color:var(--blue)}.empty{color:#687e96;font-size:13px;padding:10px;background:#f7f9fb;border-radius:7px}@media(max-width:1000px){.app{grid-template-columns:160px 1fr}.properties{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.properties .group{border:0;margin:0;padding:0}}@media(max-width:680px){header{padding:0 12px}.app{grid-template-columns:1fr}.products{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow:auto}.products h2,.products p{display:none}.product{min-width:210px}.main{padding:12px}.top{align-items:flex-start}.editor{min-height:480px}.artboard{width:96%}.properties{display:block}.properties .group{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:17px}}
+/* Neutralna siatka robocza — nie jest elementem nadruku ani teksturą modelu 3D. */
+.artboard{background-color:#fff;background-image:linear-gradient(#dbe6f1 1px,transparent 1px),linear-gradient(90deg,#dbe6f1 1px,transparent 1px);background-size:24px 24px}
+.artboard::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--dieline) center/contain no-repeat;opacity:.75}
+.artboard.hide-dieline::after{display:none}
+.dieline-toggle{font:inherit;cursor:pointer}
+.object{z-index:2}
+.artwork-clip-layer{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-mask:var(--mask) center/contain no-repeat;mask:var(--mask) center/contain no-repeat}
+.artwork-clip-layer .object{pointer-events:auto}
+.artboard::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--background-fill,#ffffff);-webkit-mask:url('assets/bleed-mask.svg') center/contain no-repeat;mask:url('assets/bleed-mask.svg') center/contain no-repeat}
+.background-studio{display:grid;gap:9px}.background-studio h3{margin:0}.background-help{margin:0;color:#647b92;font-size:11px}.view-divider{width:1px;height:26px;background:#c9d8e7;margin:3px 2px}.view-button{border:1px solid #b9cde3;border-radius:7px;padding:8px 12px;background:#fff;color:#174477;font-weight:700}.view-button.active{background:#112e50;border-color:#112e50;color:#fff}.editor.view-3d{background:radial-gradient(circle at 50% 42%,#fff 0,#edf3f7 58%,#dce7f0 100%);padding:0}.editor.view-3d .artboard,.editor.view-3d .canvas-note,.editor.view-3d .zoom,.editor.view-3d .toolbar{display:none}.large-preview{position:absolute;inset:0;z-index:5;width:100%!important;height:100%!important;background:transparent}.editor.view-3d::after{content:"Przeciągnij, aby obrócić · kółko myszy przybliża";position:absolute;left:50%;bottom:20px;translate:-50%;z-index:6;padding:8px 12px;border-radius:8px;background:#ffffffde;color:#526d88;font-size:12px;pointer-events:none}
+.legacy-control{display:none!important}
+/* Model pozostaje dostępny dla dużego podglądu, ale jego mały panel jest ukryty. */
+.properties .group:has(.mini3d){display:none!important}
+.filter-color-panel .color-row{flex-wrap:wrap}
+.snapshot-3d{display:none;position:absolute;top:14px;right:14px;z-index:8;border:1px solid #b9cde3;border-radius:7px;padding:8px 12px;background:#fff;color:#174477;font-weight:700;box-shadow:0 3px 12px #17375820}
+.editor.view-3d .snapshot-3d{display:block}
+.fold-panel{display:none;position:absolute;left:14px;bottom:46px;z-index:8;gap:12px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 28px);border:1px solid #b9cde3;border-radius:8px;padding:8px 12px;background:#fffffff2;color:#174477;font-size:13px;box-shadow:0 3px 12px #17375820}
+.editor.view-set .fold-panel{display:flex}
+.fold-panel button{border:1px solid #174477;border-radius:7px;padding:7px 14px;background:#174477;color:#fff;font-weight:700;cursor:pointer}
+.fold-panel label{display:flex;align-items:center;gap:8px;font-weight:600}.fold-panel input[type=range]{width:130px}
+/* Kolejność panelu edycji; historia i prowadnice pozostają na końcu. */
+.properties{display:flex;flex-direction:column}
+.properties>h2{order:0}
+.properties>.group:has(#empty){order:1}
+.properties>.filter-color-panel{order:2}
+.properties>.background-studio{order:3}
+.properties>.group:has(#layerList){order:4}
+.properties>.group:has(#projectList){order:5}
+.properties>.group:has(.upload){order:6}
+.properties>.group:has(#downloadPackage){order:7}
+.properties>.group:has(#reset){order:8}
+.properties>.group:has(#undoProject){order:9}
+.properties>.group:has(#guidesVisible){order:10}
+/* Płynny układ dla mniejszych rozdzielczości i większego powiększenia. */
+.app{grid-template-columns:190px minmax(0,1fr) 288px}
+.top,.switches,.properties,.utility-row{min-width:0}
+.top{flex-wrap:wrap}
+.switches{flex-wrap:wrap;max-width:100%}
+.switches .switches{flex-wrap:wrap}
+.properties{overflow-wrap:anywhere}
+.utility-row{flex-wrap:wrap}
+.utility-input,.utility-select{width:100%;min-width:0}
+.toolbar{max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center}
+@media(max-width:1250px){.app{grid-template-columns:155px minmax(0,1fr) 260px}.main,.properties{padding:12px}.products{padding:12px 8px}.switches button{padding:7px 9px}}
+@media(max-width:1000px){.app{grid-template-columns:150px minmax(0,1fr)}.properties{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}}
+@media(max-width:680px){.app{grid-template-columns:minmax(0,1fr)}.products{flex-wrap:wrap;overflow:visible}.product{min-width:0;flex:1 1 190px}.properties{display:flex}.top{align-items:flex-start}.toolbar{bottom:8px}.editor{min-height:400px}.canvas-note{max-width:55%}}
+.text-studio{display:grid;gap:11px;margin-top:4px}.text-studio[hidden]{display:none}.studio-label{font-size:12px;font-weight:800;color:#29415d}.studio-textarea{width:100%;min-height:72px;resize:vertical;padding:10px;border:1px solid #9bb8d6;border-radius:9px;font:14px/1.3 Arial,sans-serif}.studio-select{width:100%;padding:9px;border:1px solid #c7d6e5;border-radius:8px;background:#fff;color:#162b46}.style-row,.align-row,.color-row{display:flex;gap:7px;align-items:center}.style-button,.align-button{min-width:36px;height:32px;border:1px solid #c5d4e4;border-radius:7px;background:#fff;color:#193758;font-weight:800}.style-button.active,.align-button.active{border-color:#285ed8;background:#edf3ff;color:#164cae}.font-preview{font-size:22px;color:#556c85;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}.swatch{width:25px;height:25px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #c4d2df;padding:0}.swatch.active{box-shadow:0 0 0 2px #285ed8}.studio-range-row{display:grid;grid-template-columns:1fr 42px;gap:8px;align-items:center}.studio-value{text-align:right;color:#536e8a;font-variant-numeric:tabular-nums}.switch-line{display:flex;align-items:center;justify-content:space-between;padding-top:2px}.switch{width:38px;height:22px;border:0;border-radius:99px;background:#cbd6e0;padding:3px;transition:.15s}.switch i{display:block;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.switch.active{background:#285ed8}.switch.active i{translate:16px 0}.box-color{width:32px;height:27px;border:1px solid #c4d2df;border-radius:6px;padding:2px}
+.utility-panel{display:grid;gap:9px}.utility-panel h3{margin:0}.utility-row{display:flex;gap:7px;align-items:center}.utility-input,.utility-select{min-width:0;flex:1;padding:8px;border:1px solid #c4d2df;border-radius:7px;background:#fff;color:#183552}.compact-button{border:1px solid #a9c0d8;border-radius:7px;background:#fff;color:#174477;padding:7px 9px;font-weight:800;white-space:nowrap}.compact-button.primary-compact{background:#174b87;color:#fff;border-color:#174b87}.history-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.layer-list{display:grid;gap:5px}.layer-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:7px 8px;border:1px solid #d3dfeb;border-radius:7px;background:#f9fbfd;font-size:12px}.layer-row.active{border-color:#285ed8;background:#edf3ff}.layer-order{display:flex;gap:3px}.layer-order button{width:25px;height:25px;border:1px solid #c8d8e7;border-radius:5px;background:#fff;color:#234364;font-weight:800}.guide-layer{position:absolute;z-index:4;pointer-events:none}.guide-line{position:absolute;pointer-events:auto;background:#2184d8;box-shadow:0 0 0 1px #ffffff99}.guide-line.vertical{top:0;bottom:0;width:2px;cursor:ew-resize}.guide-line.horizontal{left:0;right:0;height:2px;cursor:ns-resize}.guide-layer[hidden]{display:none}.editor.view-3d .guide-layer{display:none}.guide-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.guide-status{font-size:11px;color:#627b94}.zip-note{font-size:11px;color:#627b94;margin:0}
+.artboard{--mask:url('assets/bleed-mask.svg')}.artboard::before{-webkit-mask:var(--mask) center/contain no-repeat;mask:var(--mask) center/contain no-repeat}.filter-color-panel[hidden]{display:none}.filter-set-canvas{position:absolute;inset:0;z-index:5;width:100%;height:100%;touch-action:none}.set3d-button{border:1px solid #4070a9;border-radius:7px;padding:8px 12px;background:#173f70;color:#fff;font-weight:800}.set3d-button[hidden]{display:none}.filter-product .mini3d{display:none}.filter-assembly-viewer{position:absolute;inset:0;z-index:5;width:100%;height:100%;background:radial-gradient(circle at 50% 42%,#fff 0,#edf3f7 58%,#dce7f0 100%)}
+.three-stage{position:absolute;inset:0;z-index:5;width:100%;height:100%;display:block;touch-action:none;background:radial-gradient(circle at 50% 42%,#fff 0,#edf3f7 58%,#dce7f0 100%)}.three-stage[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div><b>PaperForge Studio</b> <span>· Twój projekt. Twoja marka.</span></div><div class="status" id="saveStatus">Projekt roboczy</div></header>
+<main class="app">
+<aside class="products"><h2>Produkty</h2><p>Wybierz kompletny zestaw do zaprojektowania.</p><button class="product active" data-product="plain"><span class="num">1</span><span><strong>Bletka bez filtra</strong><small>Okładka z wklejoną bletką</small></span></button><button class="product" data-product="filters"><span class="num">2</span><span><strong>Bletka z filtrem</strong><small>Bletka i filtry w okładce</small></span></button><button class="product" type="button" disabled><span class="num">3</span><span><strong>Rolls</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">4</span><span><strong>Rolls z filtrem</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">5</span><span><strong>Display Bletka</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">6</span><span><strong>Display Bletka z filtrem</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">7</span><span><strong>Display Rolls</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">8</span><span><strong>Display Rolls z filtrem</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">9</span><span><strong>Tray (Tacka)</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">10</span><span><strong>Bletka + Carbon Filter</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">11</span><span><strong>Rolls + Carbon Filter</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">12</span><span><strong>Display Bletka + Carbon Filter</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">13</span><span><strong>Display Rolls + Carbon Filter</strong><small>W przygotowaniu</small></span></button><button class="product" type="button" disabled><span class="num">14</span><span><strong>Carbon Filter 10 pack</strong><small>W przygotowaniu</small></span></button></aside>
+<section class="main"><div class="top"><div><h1 id="productTitle">Bletka bez filtra</h1><p id="productDesc">Projektuj awers i rewers kompletnej okładki.</p></div><div class="switches"><button class="active" data-side="front">Awers</button><button data-side="back">Rewers</button></div></div><div class="editor" id="editor"><div class="canvas-note">Kliknij element, aby go zaznaczyć. Przeciągnij, aby przesunąć.</div><button class="zoom dieline-toggle" id="toggleDieline" type="button" aria-pressed="true">Nakładka wykrojnika: włączona</button><div class="artboard" id="artboard"></div><div class="toolbar"><button class="tool" id="addText">＋ Tekst</button><button class="tool" id="addLogo">＋ Logo</button><button class="tool" id="duplicate">⧉ Duplikuj</button><button class="tool" id="remove">⌫ Usuń</button></div></div></section>
+<aside class="properties"><h2>EDYCJA ELEMENTU</h2><div class="group"><h3>Wybrany element</h3><div class="empty" id="empty">Kliknij tekst lub logo na wykrojniku.</div><div id="objectControls" hidden><label class="field">Treść</label><textarea class="input" id="objectText" rows="3"></textarea><label class="field">Kolor tekstu</label><input class="input" id="textColor" type="color"><label class="field">Rozmiar</label><input class="range" id="scale" type="range" min="40" max="220" value="100"><label class="field">Obrót</label><input class="range" id="rotation" type="range" min="-180" max="180" value="0"></div></div><div class="group"><h3>Dodaj własną grafikę</h3><label class="upload">Wybierz PNG, JPG lub WEBP<input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden><small>Grafika zostanie dodana jako osobny, przesuwalny obiekt.</small></label></div><div class="group"><h3>Podgląd 3D</h3><div class="mini3d"><model-viewer src="assets/papers-front-back.glb" loading="eager" camera-controls auto-rotate rotation-per-second="15deg" shadow-intensity="1" exposure="1.05" alt="Podgląd Bletki bez filtra"></model-viewer><small>Model orientacyjny · obracaj myszką</small></div></div><div class="group"><button class="secondary" id="reset">Przywróć tę stronę</button><button class="primary" id="export">Pobierz projekt SVG</button></div></aside>
+</main>
+<script>
+/* Wspólne rozmieszczenie liter w edytorze, podglądzie i eksporcie. */
+window.paperForgeText = function(ctx, object, width, boxWidth, boxHeight) {
+  const size=width*.02, align=object.align||'center', spacing=(Number(object.letterSpacing)||0)*width/1960;
+  const family=object.fontFamily||'Arial', variant=object.textVariant||'plain';
+  if(object.textBox){ctx.fillStyle=object.boxColor||'#fff';ctx.fillRect(-boxWidth/2,-boxHeight/2,boxWidth,boxHeight);}
+  ctx.fillStyle=object.color||'#18243d';ctx.font=(object.italic?'italic ':'')+(object.bold===false?'400 ':'800 ')+size+'px "'+family.replace(/["\\]/g,'')+'"';ctx.textAlign='left';ctx.textBaseline='middle';
+  const rows=String(object.text||'').split(/\r?\n/);
+  rows.forEach((row,rowIndex)=>{const chars=Array.from(row), widths=chars.map(c=>ctx.measureText(c).width), total=widths.reduce((a,b)=>a+b,0)+Math.max(0,chars.length-1)*spacing; let cursor=align==='left'?-boxWidth/2+4:align==='right'?boxWidth/2-4-total:-total/2; const start=cursor, lineY=(rowIndex-(rows.length-1)/2)*size*1.05;
+    chars.forEach((char,i)=>{const center=cursor+widths[i]/2, t=total?(center-start)/total:0.5; let y=0, angle=0;
+      if(variant==='arc-up'||variant==='arc-down'){const sign=variant==='arc-up'?1:-1; y=-sign*size*.75*(1-Math.pow(2*t-1,2));angle=sign*size*3*(2*t-1)/Math.max(total,1);}
+      else if(variant==='wave'){y=-size*.35*Math.sin(2*Math.PI*t);angle=-size*.35*2*Math.PI*Math.cos(2*Math.PI*t)/Math.max(total,1);}
+      else if(variant==='slant'){y=-size*.6*(t-.5);angle=-Math.atan(size*.6/Math.max(total,1));}
+      ctx.save();ctx.translate(center,lineY+y);ctx.rotate(angle);ctx.fillText(char,-widths[i]/2,0);ctx.restore();cursor+=widths[i]+spacing;
+    });
+  });
+};
+</script>
+<script>
+/* Bieżące duże projekty zapisujemy w IndexedDB; stare dane pozostają nietknięte. */
+window.emburnDraftStore = (() => {
+  const pending = new Map(); let timer;
+  const ready = new Promise((resolve,reject) => { const r=indexedDB.open('emburn-studio-projects',1); r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('projects'))r.result.createObjectStore('projects',{keyPath:'name'});}; r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error); });
+  async function put(name,value) { const db=await ready; return new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite');tx.objectStore('projects').put({name, value, internal:true});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Zapis przerwany'));}); }
+  function save(key,value) { pending.set(key,JSON.parse(JSON.stringify(value))); clearTimeout(timer); timer=setTimeout(async()=>{for(const [name,data] of pending){pending.delete(name);try{await put('__draft__'+name,data);}catch(error){console.error('Nie zapisano bieżącego projektu:',error);document.querySelector('#saveStatus').textContent='Błąd zapisu — nie zamykaj strony';}}},300); }
+  async function get(key) { const db=await ready; return new Promise((resolve,reject)=>{const tx=db.transaction('projects','readonly'),r=tx.objectStore('projects').get('__draft__'+key);r.onsuccess=()=>resolve(r.result?.value);r.onerror=()=>reject(r.error);}); }
+  return {save,get};
+})();
+</script>
+<script>
+(()=>{const KEY='emburn-bletki-v2';const defaults={plain:{front:[{id:'t1',type:'text',text:'YOUR BRAND',x:42,y:28,w:28,h:10,scale:100,rotate:0,color:'#18243d'}],back:[{id:'t2',type:'text',text:'YOUR BRAND',x:42,y:58,w:28,h:10,scale:100,rotate:0,color:'#18243d'}]},filters:{front:[{id:'t3',type:'text',text:'YOUR BRAND',x:42,y:28,w:28,h:10,scale:100,rotate:0,color:'#18243d'}],back:[{id:'t4',type:'text',text:'BLETKI + FILTRY',x:42,y:58,w:30,h:10,scale:100,rotate:0,color:'#18243d'}]}};let project=load(),product='plain',side='front',selected=null,drag=null;const $=s=>document.querySelector(s),art=$('#artboard'),status=$('#saveStatus'),controls=$('#objectControls'),empty=$('#empty'),text=$('#objectText'),color=$('#textColor'),scale=$('#scale'),rotation=$('#rotation');function copy(o){return JSON.parse(JSON.stringify(o))}function load(){try{const p=JSON.parse(localStorage.getItem(KEY));if(p?.plain?.front)return p}catch{}return copy(defaults)}function items(){return project[product][side]}function uid(){return 'o'+Date.now()+Math.random().toString(16).slice(2)}function save(){window.emburnDraftStore.save(KEY,project);document.dispatchEvent(new Event('projectchange'));status.textContent='Zapisywanie projektu · '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});setTimeout(()=>status.textContent='Projekt roboczy',2400)}function select(id){selected=id;render()}function objectStyle(o){return 'left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%;transform:rotate('+o.rotate+'deg) scale('+(o.scale/100)+');color:'+o.color+';'}function render(){art.innerHTML='';const clipLayer=document.createElement('div');clipLayer.className='artwork-clip-layer';art.append(clipLayer);items().forEach(o=>{const el=document.createElement('div');el.className='object '+(o.type==='text'?'text-object':'logo-object')+(o.id===selected?' selected':'');el.dataset.id=o.id;el.style.cssText=objectStyle(o);if(o.type==='text'){el.textContent=o.text}else{el.style.backgroundImage='url('+o.src+')';if(o.isProjectArtwork){el.style.backgroundSize='100% 100%';}}const label=document.createElement('span');label.className='object-label';label.textContent=o.isProjectArtwork?'Projekt wykrojnika':(o.type==='text'?'Tekst':'Logo');el.append(label);el.addEventListener('pointerdown',startDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});if(o.isProjectArtwork){clipLayer.append(el)}else{art.append(el)}});const o=items().find(x=>x.id===selected);empty.hidden=!!o;controls.hidden=!o;if(o){text.value=o.type==='text'?o.text:'';text.disabled=o.type!=='text';color.value=o.color||'#18243d';color.disabled=o.type!=='text';scale.value=o.scale;rotation.value=o.rotate}}function startDrag(e){const o=items().find(x=>x.id===e.currentTarget.dataset.id);selected=o.id;drag={id:o.id,startX:e.clientX,startY:e.clientY,x:o.x,y:o.y};e.currentTarget.setPointerCapture(e.pointerId)}art.addEventListener('pointermove',e=>{if(!drag)return;const r=art.getBoundingClientRect(),o=items().find(x=>x.id===drag.id);const minX=Math.min(0,100-o.w),maxX=Math.max(0,100-o.w),minY=Math.min(0,100-o.h),maxY=Math.max(0,100-o.h);o.x=Math.max(minX,Math.min(maxX,drag.x+(e.clientX-drag.startX)/r.width*100));o.y=Math.max(minY,Math.min(maxY,drag.y+(e.clientY-drag.startY)/r.height*100));const el=art.querySelector('[data-id="'+drag.id+'"]');if(el){el.style.left=o.x+'%';el.style.top=o.y+'%';}document.dispatchEvent(new Event('projectchange'))});function endDrag(){if(drag){drag=null;render();save()}}art.addEventListener('pointerup',endDrag);art.addEventListener('pointercancel',endDrag);art.addEventListener('click',()=>{selected=null;render()});function current(){return items().find(o=>o.id===selected)}text.addEventListener('input',()=>{const o=current();if(o){o.text=text.value;render();save()}});color.addEventListener('input',()=>{const o=current();if(o){o.color=color.value;render();save()}});scale.addEventListener('input',()=>{const o=current();if(o){o.scale=+scale.value;render();save()}});rotation.addEventListener('input',()=>{const o=current();if(o){o.rotate=+rotation.value;render();save()}});$('#addText').onclick=()=>{const o={id:uid(),type:'text',text:'NOWY TEKST',x:40,y:42,w:22,h:8,scale:100,rotate:0,color:'#18243d'};items().push(o);selected=o.id;render();save()};$('#addLogo').onclick=()=>$('#file').click();$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader;r.onload=()=>{const o={id:uid(),type:'logo',src:r.result,x:42,y:42,w:18,h:16,scale:100,rotate:0,color:'#18243d'};items().push(o);selected=o.id;render();save()};r.readAsDataURL(f)};$('#duplicate').onclick=()=>{const o=current();if(!o)return;const n=copy(o);n.id=uid();n.x=Math.min(100-n.w,n.x+4);n.y=Math.min(100-n.h,n.y+4);items().push(n);selected=n.id;render();save()};$('#remove').onclick=()=>{if(!selected)return;project[product][side]=items().filter(o=>o.id!==selected);selected=null;render();save()};$('#reset').onclick=()=>{project[product][side]=copy(defaults[product][side]);selected=null;render();save()};document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{side=b.dataset.side;selected=null;document.querySelectorAll('[data-side]').forEach(x=>x.classList.toggle('active',x===b));render();document.dispatchEvent(new Event('projectchange'))});document.querySelectorAll('[data-product]').forEach(b=>b.onclick=()=>{product=b.dataset.product;side='front';selected=null;document.querySelectorAll('[data-product]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-side]').forEach((x,i)=>x.classList.toggle('active',i===0));$('#productTitle').textContent=product==='plain'?'Bletka bez filtra':'Bletka z filtrem';$('#productDesc').textContent=product==='plain'?'Projektuj awers i rewers kompletnej okładki.':'Projektuj okładkę z bletką i zestawem filtrów.';render();document.dispatchEvent(new Event('projectchange'))});$('#export').onclick=()=>{const data=items(),svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470.31 358.3"><image href="assets/papers-front-back.svg" width="470.31" height="358.3"/>'+data.map(o=>o.type==='text'?'<text x="'+(o.x/100*470.31)+'" y="'+(o.y/100*358.3)+'" fill="'+o.color+'" font-family="Arial" font-size="18" font-weight="700">'+o.text.replace(/[&<>]/g,'')+'</text>':'').join('')+'</svg>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download=(product==='plain'?'bletka-bez-filtra':'bletka-z-filtrem')+'-'+(side==='front'?'awers':'rewers')+'.svg';a.click();URL.revokeObjectURL(a.href)};window.emburnEditor={getState:()=>copy(project),setState:next=>{project=copy(next);selected=null;render();save()},getContext:()=>({product,side}),refresh:()=>render()};render()})();
+</script>
+<script>
+(() => {
+  const storageKey = 'emburn-bletki-v2';
+  const backgroundKey = 'emburn-bletki-backgrounds';
+  const artboard = document.querySelector('#artboard');
+  const properties = document.querySelector('.properties');
+  const uploadGroup = document.querySelector('.upload').closest('.group');
+  uploadGroup.querySelector('h3').textContent = 'Wstaw swój projekt';
+  const projectUpload = document.createElement('label'); projectUpload.className = 'upload';
+  projectUpload.innerHTML = 'Wybierz projekt PNG, JPG lub WEBP<input id="projectArtwork" type="file" accept="image/png,image/jpeg,image/webp" hidden><small>Projekt zostanie dopasowany do obszaru wykrojnika.</small>';
+  uploadGroup.querySelector('.upload').hidden = true; uploadGroup.append(projectUpload);
+  const logoButton = document.querySelector('#addLogo');
+  logoButton.onclick = () => document.querySelector('#file').click();
+  projectUpload.querySelector('small').textContent = 'Projekt zostanie dopasowany do obszaru wykrojnika z zachowaniem proporcji.';
+  const fitRow = document.createElement('div'); fitRow.className = 'utility-row'; fitRow.style.marginTop = '8px';
+  fitRow.innerHTML = '<button type="button" class="compact-button" data-fit="artboard" title="Obraz w proporcjach arkusza: położony 1:1 na całym arkuszu">Cały arkusz</button><button type="button" class="compact-button" data-fit="shape" title="Dopasowuje kształt grafiki (bez białych marginesów) do wykrojnika">Wg kształtu</button><button type="button" class="compact-button" data-fit="contain" title="Cały projekt widoczny, bez przycinania">Dopasuj całość</button><button type="button" class="compact-button" data-fit="cover" title="Wypełnia cały obszar, nadmiar zostanie przycięty">Wypełnij obszar</button>';
+  uploadGroup.append(fitRow);
+  const setStatus = text => { document.querySelector('#saveStatus').textContent = text; };
+  const loadPicture = src => new Promise(resolve => { const item = new Image(); item.onload = () => resolve(item); item.onerror = () => resolve(null); item.src = src; });
+  /* Obszar wykrojnika = prostokąt otaczający widoczne piksele maski (spad). */
+  const maskBoxCache = new Map();
+  async function maskBox(src, W, H) {
+    const key = src + '|' + W + 'x' + H; if (maskBoxCache.has(key)) return maskBoxCache.get(key);
+    let box = { x: 0, y: 0, w: W, h: H };
+    const mask = await loadPicture(src);
+    if (mask) {
+      try {
+        const k = 2, cw = Math.round(W / k), ch = Math.round(H / k), c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(mask, 0, 0, cw, ch);
+        const d = g.getImageData(0, 0, cw, ch).data; let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 >= x0 && y1 >= y0) box = { x: x0 * k, y: y0 * k, w: (x1 - x0 + 1) * k, h: (y1 - y0 + 1) * k };
+      } catch (error) { console.warn('Nie udało się odczytać maski wykrojnika:', error); }
+    }
+    maskBoxCache.set(key, box); return box;
+  }
+  function placement() {
+    const where = window.emburnEditor.getContext(), cover = where.product === 'filters' && document.body.dataset.filterKind !== 'papers';
+    return { where, W: cover ? 2481 : 1960, H: cover ? 1612 : 1494, maskSrc: cover ? 'assets/cover-mask.svg' : 'assets/bleed-mask.svg' };
+  }
+  /* Prostokąt faktycznej grafiki w obrazie (bez przezroczystych i białych marginesów), jako ułamki obrazu. */
+  function contentBox(picture) {
+    const full = { fx: 0, fy: 0, fw: 1, fh: 1 };
+    try {
+      const k = Math.min(1, 600 / Math.max(picture.naturalWidth, picture.naturalHeight)), cw = Math.max(1, Math.round(picture.naturalWidth * k)), ch = Math.max(1, Math.round(picture.naturalHeight * k));
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(picture, 0, 0, cw, ch);
+      const d = g.getImageData(0, 0, cw, ch).data; let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = (y * cw + x) * 4; if (d[i + 3] > 8 && !(d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      if (x1 < x0 || y1 < y0) return full;
+      return { fx: x0 / cw, fy: y0 / ch, fw: (x1 - x0 + 1) / cw, fh: (y1 - y0 + 1) / ch };
+    } catch (error) { return full; }
+  }
+  const hasMargins = cb => cb.fw < 0.97 || cb.fh < 0.97;
+  /* Obraz o proporcjach arkusza (eksport całego artboardu) kładziemy 1:1; inaczej wg kształtu lub w całości. */
+  const defaultMode = (picture, place) => Math.abs((picture.naturalWidth / picture.naturalHeight) / (place.W / place.H) - 1) < 0.015 ? 'artboard' : (hasMargins(contentBox(picture)) ? 'shape' : 'contain');
+  async function fitFrame(picture, mode, place) {
+    const box = await maskBox(place.maskSrc, place.W, place.H), iw = picture.naturalWidth, ih = picture.naturalHeight;
+    let w, h, x, y;
+    if (mode === 'artboard') { return { x: 0, y: 0, w: 100, h: 100, scale: 100, rotate: 0 }; }
+    if (mode === 'shape') {
+      const cb = contentBox(picture), cwPx = cb.fw * iw, chPx = cb.fh * ih, s = Math.min(box.w / cwPx, box.h / chPx);
+      w = iw * s; h = ih * s;
+      x = box.x + box.w / 2 - (cb.fx + cb.fw / 2) * w; y = box.y + box.h / 2 - (cb.fy + cb.fh / 2) * h;
+    } else {
+      const ar = iw / ih, boxAr = box.w / box.h, fitWidth = mode === 'cover' ? ar < boxAr : ar > boxAr;
+      if (fitWidth) { w = box.w; h = w / ar; } else { h = box.h; w = h * ar; }
+      x = box.x + box.w / 2 - w / 2; y = box.y + box.h / 2 - h / 2;
+    }
+    return { x: x / place.W * 100, y: y / place.H * 100, w: w / place.W * 100, h: h / place.H * 100, scale: 100, rotate: 0 };
+  }
+  projectUpload.querySelector('input').addEventListener('change', event => {
+    const file = event.target.files?.[0]; if (!file) return;
+    const reader = new FileReader(); reader.onload = async () => {
+      const picture = await loadPicture(reader.result);
+      if (!picture || !picture.naturalWidth || !picture.naturalHeight) { setStatus('Nie można odczytać obrazu projektu'); return; }
+      const place = placement(), frame = await fitFrame(picture, defaultMode(picture, place), place);
+      const api = window.emburnEditor, state = api.getState(), list = state[place.where.product][place.where.side];
+      const existingIdx = list.findIndex(item => item.isProjectArtwork); if (existingIdx !== -1) list.splice(existingIdx, 1);
+      list.unshift({ id: 'projekt-' + Date.now(), type: 'logo', isProjectArtwork: true, src: reader.result, ...frame, color: '#18243d', name: 'Projekt wykrojnika' });
+      api.setState(state); setStatus('Dopasowano projekt do wykrojnika');
+    };
+    reader.readAsDataURL(file); event.target.value = '';
+  });
+  fitRow.addEventListener('click', async event => {
+    const button = event.target.closest('[data-fit]'); if (!button) return;
+    const api = window.emburnEditor, state = api.getState(), place = placement();
+    const item = (state[place.where.product]?.[place.where.side] || []).find(o => o.isProjectArtwork);
+    if (!item) { setStatus('Najpierw wstaw projekt'); return; }
+    const picture = await loadPicture(item.src); if (!picture) return;
+    Object.assign(item, await fitFrame(picture, button.dataset.fit, place));
+    api.setState(state); setStatus({artboard:'Projekt położony 1:1 na arkuszu',cover:'Projekt wypełnia obszar wykrojnika',shape:'Kształt projektu dopasowany do wykrojnika',contain:'Projekt dopasowany w całości'}[button.dataset.fit]);
+  });
+  const backgroundPanel = document.createElement('section');
+  backgroundPanel.className = 'group background-studio';
+  backgroundPanel.innerHTML = `<h3>Wypełnienie tła</h3><p class="background-help">Kolor pokrywa obszar spadu do pomarańczowej linii. Linie wykrojnika pozostają tylko pomocą 2D.</p><div class="color-row"><button type="button" class="swatch" data-background="#ffffff" style="background:#fff" aria-label="Białe"></button><button type="button" class="swatch" data-background="#17233e" style="background:#17233e" aria-label="Granatowe"></button><button type="button" class="swatch" data-background="#45a6d8" style="background:#45a6d8" aria-label="Niebieskie"></button><button type="button" class="swatch" data-background="#6ac94f" style="background:#6ac94f" aria-label="Zielone"></button><button type="button" class="swatch" data-background="#f6cf45" style="background:#f6cf45" aria-label="Żółte"></button><button type="button" class="swatch" data-background="#ec852d" style="background:#ec852d" aria-label="Pomarańczowe"></button><button type="button" class="swatch" data-background="#e34b47" style="background:#e34b47" aria-label="Czerwone"></button><input id="backgroundColor" class="box-color" type="color" value="#ffffff" aria-label="Własny kolor tła"></div>`;
+  uploadGroup.before(backgroundPanel);
+  const colorInput = backgroundPanel.querySelector('#backgroundColor');
+  function location() { const product = document.querySelector('[data-product].active')?.dataset.product || 'plain'; return { product: product === 'filters' && document.body.dataset.filterKind === 'papers' ? 'filters_papers' : product, side: document.querySelector('[data-side].active')?.dataset.side || 'front' }; }
+  function state() { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } }
+  function backgrounds() { try { return JSON.parse(localStorage.getItem(backgroundKey)) || state().backgrounds || {}; } catch { return state().backgrounds || {}; } }
+  function colorForActiveSide() { const value = backgrounds(), here = location(); return value?.[here.product]?.[here.side] || '#ffffff'; }
+  function refresh() { const color = colorForActiveSide(); artboard.style.setProperty('--background-fill', color); colorInput.value = color; backgroundPanel.querySelectorAll('[data-background]').forEach(button => button.classList.toggle('active', button.dataset.background.toLowerCase() === color.toLowerCase())); }
+  function setBackground(color) { const value = backgrounds(), here = location(); value[here.product] ||= {}; value[here.product][here.side] = color; localStorage.setItem(backgroundKey, JSON.stringify(value)); refresh(); document.dispatchEvent(new Event('projectchange')); }
+  backgroundPanel.addEventListener('click', event => { const button = event.target.closest('[data-background]'); if (button) setBackground(button.dataset.background); });
+  colorInput.addEventListener('input', () => setBackground(colorInput.value));
+  document.addEventListener('click', () => setTimeout(refresh, 0));
+  document.addEventListener('projectchange', () => setTimeout(refresh, 0));
+  refresh();
+})();
+</script>
+<script type="text/plain" data-disabled="legacy-model-viewer-layout">
+(() => {
+  const editor = document.querySelector('#editor');
+  const viewer = document.querySelector('.mini3d model-viewer');
+  const home = viewer.parentElement;
+  const previewGroup = home.closest('.group');
+  const switcher = document.querySelector('.switches');
+  const modeKey = 'emburn-editor-view';
+  const divider = document.createElement('span'); divider.className = 'view-divider';
+  const controls = document.createElement('div'); controls.className = 'switches';
+  controls.innerHTML = '<button class="view-button" type="button" data-view="2d">Projekt 2D</button><button class="view-button" type="button" data-view="3d">Podgląd 3D</button>';
+  switcher.prepend(divider, controls);
+  function setView(view) {
+    const is3d = view === '3d';
+    if (is3d) { editor.append(viewer); viewer.classList.add('large-preview'); previewGroup.hidden = true; }
+    else { home.prepend(viewer); viewer.classList.remove('large-preview'); previewGroup.hidden = false; }
+    editor.classList.toggle('view-3d', is3d); controls.querySelectorAll('[data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === view));
+    localStorage.setItem(modeKey, view);
+  }
+  controls.addEventListener('click', event => { const button = event.target.closest('[data-view]'); if (button) setView(button.dataset.view); });
+  setView(localStorage.getItem(modeKey) || '2d');
+})();
+</script>
+<script>
+(() => {
+  const storageKey = 'emburn-bletki-v2';
+  const panel = document.querySelector('#objectControls');
+  const artboard = document.querySelector('#artboard');
+  const original = {
+    text: document.querySelector('#objectText'), color: document.querySelector('#textColor'),
+    scale: document.querySelector('#scale'), rotation: document.querySelector('#rotation')
+  };
+  [...panel.querySelectorAll('.field,.input,.range')].forEach(node => node.classList.add('legacy-control'));
+  const studio = document.createElement('section');
+  studio.className = 'text-studio'; studio.hidden = true;
+  studio.innerHTML = `
+    <label class="studio-label" for="studioText">Treść</label>
+    <textarea id="studioText" class="studio-textarea" rows="3" placeholder="Wpisz tekst"></textarea>
+    <span class="studio-label">Kształt tekstu</span><div class="style-row" style="flex-wrap:wrap"><button class="style-button" type="button" data-variant="plain">Prosty</button><button class="style-button" type="button" data-variant="arc-up">Łuk ↑</button><button class="style-button" type="button" data-variant="arc-down">Łuk ↓</button><button class="style-button" type="button" data-variant="wave">Fala</button><button class="style-button" type="button" data-variant="slant">Skos</button></div>
+    <div class="style-row"><label class="studio-label" for="studioFont">Krój pisma</label><span id="fontPreview" class="font-preview">Arial</span></div>
+    <select id="studioFont" class="studio-select"><optgroup label="Nowoczesne"><option value="Arial">Arial</option><option value="Arial Black">Arial Black</option><option value="Verdana">Verdana</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Tahoma">Tahoma</option><option value="Segoe UI">Segoe UI</option><option value="Calibri">Calibri</option></optgroup><optgroup label="Klasyczne"><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Palatino Linotype">Palatino</option><option value="Garamond">Garamond</option></optgroup><optgroup label="Wyraziste i ozdobne"><option value="Impact">Impact</option><option value="Cambria">Cambria</option><option value="Century Gothic">Century Gothic</option><option value="Comic Sans MS">Comic Sans</option><option value="Lucida Handwriting">Lucida Handwriting</option><option value="Brush Script MT">Brush Script</option></optgroup><optgroup label="Maszynowe"><option value="Courier New">Courier New</option><option value="Consolas">Consolas</option></optgroup></select>
+    <div class="style-row"><span class="studio-label">Styl</span><button class="style-button" type="button" data-style="bold" title="Pogrubienie">B</button><button class="style-button" type="button" data-style="italic" title="Kursywa"><i>I</i></button></div>
+    <div><span class="studio-label">Kolor</span><div class="color-row" id="studioColors"><button type="button" class="swatch" data-color="#17233e" style="background:#17233e" aria-label="Granat"></button><button type="button" class="swatch" data-color="#ffffff" style="background:#fff" aria-label="Biały"></button><button type="button" class="swatch" data-color="#45a6d8" style="background:#45a6d8" aria-label="Niebieski"></button><button type="button" class="swatch" data-color="#6ac94f" style="background:#6ac94f" aria-label="Zielony"></button><button type="button" class="swatch" data-color="#f6cf45" style="background:#f6cf45" aria-label="Żółty"></button><button type="button" class="swatch" data-color="#ec852d" style="background:#ec852d" aria-label="Pomarańczowy"></button><button type="button" class="swatch" data-color="#e34b47" style="background:#e34b47" aria-label="Czerwony"></button><input id="studioColor" class="box-color" type="color" aria-label="Własny kolor"></div></div>
+    <label class="studio-label" for="studioScale">Rozmiar</label><div class="studio-range-row"><input id="studioScale" class="range" type="range" min="40" max="220"><output id="studioScaleValue" class="studio-value"></output></div>
+    <label class="studio-label" for="studioSpacing">Odstęp liter</label><div class="studio-range-row"><input id="studioSpacing" class="range" type="range" min="-4" max="20" step="1"><output id="studioSpacingValue" class="studio-value"></output></div>
+    <div><span class="studio-label">Wyrównanie</span><div class="align-row"><button type="button" class="align-button" data-align="left" title="Do lewej">≡</button><button type="button" class="align-button" data-align="center" title="Do środka">≡</button><button type="button" class="align-button" data-align="right" title="Do prawej">≡</button></div></div>
+    <label class="studio-label" for="studioRotation">Obrót</label><div class="studio-range-row"><input id="studioRotation" class="range" type="range" min="-180" max="180"><output id="studioRotationValue" class="studio-value"></output></div>
+    <div class="switch-line"><span class="studio-label">Tło tekstu</span><button id="studioBox" class="switch" type="button" aria-pressed="false"><i></i></button></div>
+  `;
+  panel.append(studio);
+  const ui = Object.fromEntries(['studioText','studioFont','fontPreview','studioColors','studioColor','studioScale','studioScaleValue','studioSpacing','studioSpacingValue','studioRotation','studioRotationValue','studioBox'].map(id => [id, studio.querySelector('#' + id)]));
+  const project = () => window.emburnEditor.getState();
+  function location() { return { product: document.querySelector('[data-product].active')?.dataset.product || 'plain', side: document.querySelector('[data-side].active')?.dataset.side || 'front' }; }
+  function selectedObject() {
+    const id = artboard.querySelector('.object.selected')?.dataset.id; if (!id) return null;
+    const state = project(), here = location(), list = state?.[here.product]?.[here.side] || [];
+    return { state, here, object: list.find(item => item.id === id) || null };
+  }
+  function mutate(change) {
+    const picked = selectedObject(); if (!picked?.object || picked.object.type !== 'text') return;
+    const id=picked.object.id; change(picked.object); window.emburnEditor.setState(picked.state); artboard.querySelectorAll('.object').forEach(el=>{if(el.dataset.id===id)el.click();}); decorate(); syncStudio();
+  }
+  function decorate() {
+    const state = project(), here = location(), list = state?.[here.product]?.[here.side] || [];
+    artboard.querySelectorAll('.text-object').forEach(el => {
+      const item = list.find(object => object.id === el.dataset.id); if (!item) return;
+      const align = item.align || 'center';
+      el.style.fontFamily = item.fontFamily || 'Arial'; el.style.fontWeight = item.bold === false ? '400' : '800';
+      el.style.fontStyle = item.italic ? 'italic' : 'normal'; el.style.letterSpacing = (item.letterSpacing || 0) + 'px';
+      el.style.textAlign = align; el.style.justifyItems = align === 'left' ? 'start' : align === 'right' ? 'end' : 'center';
+      el.style.background = item.textBox ? (item.boxColor || '#ffffff') : 'transparent';
+      const cover=here.product==='filters'&&document.body.dataset.filterKind!=='papers', width=cover?2481:1960, height=cover?1612:1494, w=item.w/100*width, h=item.h/100*height, canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.ceil(w));canvas.height=Math.max(1,Math.ceil(h));const ctx=canvas.getContext('2d');ctx.translate(canvas.width/2,canvas.height/2);window.paperForgeText(ctx,item,width,w,h);el.style.color='transparent';el.style.backgroundColor='transparent';el.style.backgroundImage='url('+canvas.toDataURL()+')';el.style.backgroundSize='100% 100%';el.style.backgroundRepeat='no-repeat';
+    });
+  }
+  function syncStudio() {
+    const picked = selectedObject(), item = picked?.object, isText = item?.type === 'text'; studio.hidden = !isText;
+    if (!isText) return;
+    ui.studioText.value = item.text || ''; ui.studioFont.value = item.fontFamily || 'Arial'; ui.fontPreview.textContent = ui.studioFont.value; ui.fontPreview.style.fontFamily = ui.studioFont.value;
+    ui.studioColor.value = item.color || '#17233e'; ui.studioScale.value = item.scale || 100; ui.studioScaleValue.value = ui.studioScale.value + '%';
+    ui.studioSpacing.value = item.letterSpacing || 0; ui.studioSpacingValue.value = ui.studioSpacing.value + ' px'; ui.studioRotation.value = item.rotate || 0; ui.studioRotationValue.value = ui.studioRotation.value + '°';
+    studio.querySelectorAll('[data-style="bold"]').forEach(button => button.classList.toggle('active', item.bold !== false)); studio.querySelectorAll('[data-style="italic"]').forEach(button => button.classList.toggle('active', !!item.italic));
+    studio.querySelectorAll('[data-align]').forEach(button => button.classList.toggle('active', button.dataset.align === (item.align || 'center'))); studio.querySelectorAll('.swatch').forEach(button => button.classList.toggle('active', button.dataset.color.toLowerCase() === (item.color || '#17233e').toLowerCase()));
+    studio.querySelectorAll('[data-variant]').forEach(button=>button.classList.toggle('active',button.dataset.variant===(item.textVariant||'plain')));
+    ui.studioBox.classList.toggle('active', !!item.textBox); ui.studioBox.setAttribute('aria-pressed', String(!!item.textBox));
+  }
+  ui.studioText.addEventListener('input', () => { original.text.value = ui.studioText.value; original.text.dispatchEvent(new Event('input', { bubbles: true })); });
+  ui.studioScale.addEventListener('input', () => { original.scale.value = ui.studioScale.value; original.scale.dispatchEvent(new Event('input', { bubbles: true })); });
+  ui.studioRotation.addEventListener('input', () => { original.rotation.value = ui.studioRotation.value; original.rotation.dispatchEvent(new Event('input', { bubbles: true })); });
+  ui.studioColor.addEventListener('input', () => { original.color.value = ui.studioColor.value; original.color.dispatchEvent(new Event('input', { bubbles: true })); });
+  ui.studioColors.addEventListener('click', event => { const button = event.target.closest('[data-color]'); if (!button) return; original.color.value = button.dataset.color; original.color.dispatchEvent(new Event('input', { bubbles: true })); });
+  ui.studioFont.addEventListener('change', () => mutate(item => item.fontFamily = ui.studioFont.value));
+  ui.studioSpacing.addEventListener('input', () => mutate(item => item.letterSpacing = Number(ui.studioSpacing.value)));
+  studio.querySelectorAll('[data-style]').forEach(button => button.addEventListener('click', () => mutate(item => item[button.dataset.style] = button.dataset.style === 'bold' ? item.bold === false : !item.italic)));
+  studio.querySelectorAll('[data-align]').forEach(button => button.addEventListener('click', () => mutate(item => item.align = button.dataset.align)));
+  studio.querySelectorAll('[data-variant]').forEach(button => button.addEventListener('click', () => mutate(item => item.textVariant = button.dataset.variant)));
+  ui.studioBox.addEventListener('click', () => mutate(item => item.textBox = !item.textBox));
+  new MutationObserver(() => { decorate(); syncStudio(); }).observe(artboard, { childList: true, subtree: true });
+  document.addEventListener('projectchange', () => setTimeout(() => { decorate(); syncStudio(); }, 0));
+  document.addEventListener('click', () => setTimeout(() => { decorate(); syncStudio(); }, 0));
+  decorate(); syncStudio();
+})();
+</script>
+<script>
+(() => {
+  const artboard = document.querySelector('#artboard');
+  const note = document.querySelector('.canvas-note');
+  const toggle = document.querySelector('#toggleDieline');
+  const overlayKey = 'emburn-show-dieline';
+  let overlayVisible = localStorage.getItem(overlayKey) !== 'false';
+  function updateOverlayToggle() {
+    artboard.classList.toggle('hide-dieline', !overlayVisible);
+    toggle.textContent = 'Nakładka wykrojnika: ' + (overlayVisible ? 'włączona' : 'wyłączona');
+    toggle.setAttribute('aria-pressed', String(overlayVisible));
+  }
+  function showUVMap() {
+    const side = document.querySelector('[data-side].active')?.dataset.side || 'front';
+    const isCover = document.querySelector('[data-product].active')?.dataset.product === 'filters' && document.body.dataset.filterKind !== 'papers';
+    artboard.style.backgroundImage = 'linear-gradient(#b8cce1 1px,transparent 1px),linear-gradient(90deg,#b8cce1 1px,transparent 1px),linear-gradient(#dbe7f2 1px,transparent 1px),linear-gradient(90deg,#dbe7f2 1px,transparent 1px)';
+    artboard.style.backgroundSize = '160px 160px,160px 160px,32px 32px,32px 32px';
+    artboard.style.setProperty('--dieline', isCover ? "url('assets/cover-dieline.svg')" : "url('assets/dieline-" + (side === 'front' ? 'awers' : 'rewers') + ".svg')");
+    note.textContent = isCover ? 'Wykrojnik okładki — awers i rewers są projektowane oddzielnie.' : 'Wykrojnik ' + (side === 'front' ? 'awersu' : 'rewersu') + ' — linie są tylko pomocą w projekcie 2D.';
+  }
+  document.addEventListener('click', () => setTimeout(showUVMap, 0));
+  toggle.addEventListener('click', event => {
+    event.stopPropagation();
+    overlayVisible = !overlayVisible;
+    localStorage.setItem(overlayKey, String(overlayVisible));
+    updateOverlayToggle();
+  });
+  updateOverlayToggle();
+  showUVMap();
+})();
+</script>
+<script>
+(() => {
+  let WIDTH = 1960, HEIGHT = 1494; const DPI = 300;
+  const projectKey = 'emburn-bletki-v2', backgroundKey = 'emburn-bletki-backgrounds';
+  const exportSvg = document.querySelector('#export');
+  const exportPdf = document.createElement('button'); exportPdf.className = 'primary'; exportPdf.type = 'button'; exportPdf.textContent = 'Pobierz PDF · CMYK';
+  const exportTiff = document.createElement('button'); exportTiff.className = 'secondary'; exportTiff.type = 'button'; exportTiff.textContent = 'Pobierz TIFF · CMYK';
+  exportSvg.after(exportPdf, exportTiff);
+  const read = (key, fallback = {}) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } };
+  const here = () => ({ product: document.querySelector('[data-product].active')?.dataset.product || 'plain', side: document.querySelector('[data-side].active')?.dataset.side || 'front' });
+  const name = () => { const where = here(); return (where.product === 'plain' ? 'bletka-bez-filtra' : 'bletka-z-filtrem') + '-' + (where.side === 'front' ? 'awers' : 'rewers'); };
+  const imageCache = new Map();
+  function image(src) { if (!imageCache.has(src)) imageCache.set(src, new Promise(resolve => { const item = new Image(); item.onload = () => resolve(item); item.onerror = () => resolve(null); item.src = src; })); return imageCache.get(src); }
+  async function renderProductionCanvas() {
+    const state = window.emburnEditor.getState(), backgrounds = read(backgroundKey, state.backgrounds || {}), place = here();
+    const cover=place.product==='filters'&&document.body.dataset.filterKind!=='papers'; WIDTH=cover?2481:1960; HEIGHT=cover?1612:1494;
+    const backgroundKeyForSide=place.product==='filters'&&!cover?'filters_papers':place.product;
+    const objects = state?.[place.product]?.[place.side] || [], background = backgrounds?.[backgroundKeyForSide]?.[place.side] || '#ffffff';
+    const canvas = document.createElement('canvas'); canvas.width = WIDTH; canvas.height = HEIGHT; const context = canvas.getContext('2d');
+    const mask = await image(cover?'assets/cover-mask.svg':'assets/bleed-mask.svg');
+    context.fillStyle = '#ffffff'; context.fillRect(0, 0, WIDTH, HEIGHT);
+    if (background !== '#ffffff' && mask) {
+      const layer = document.createElement('canvas'); layer.width = WIDTH; layer.height = HEIGHT; const layerContext = layer.getContext('2d'); layerContext.fillStyle = background; layerContext.fillRect(0, 0, WIDTH, HEIGHT); layerContext.globalCompositeOperation = 'destination-in'; layerContext.drawImage(mask, 0, 0, WIDTH, HEIGHT); context.drawImage(layer, 0, 0);
+    }
+    for (const object of objects) {
+      const x = object.x / 100 * WIDTH, y = object.y / 100 * HEIGHT, w = object.w / 100 * WIDTH, h = object.h / 100 * HEIGHT;
+      if (object.isProjectArtwork && object.type === 'logo' && object.src) {
+        const logo = await image(object.src);
+        if (logo) {
+          const artLayer = document.createElement('canvas'); artLayer.width = WIDTH; artLayer.height = HEIGHT;
+          const artCtx = artLayer.getContext('2d');
+          artCtx.translate(x + w / 2, y + h / 2); artCtx.rotate((object.rotate || 0) * Math.PI / 180); artCtx.scale((object.scale || 100) / 100, (object.scale || 100) / 100);
+          artCtx.drawImage(logo, -w / 2, -h / 2, w, h);
+          if (mask) { artCtx.setTransform(1, 0, 0, 1, 0, 0); artCtx.globalCompositeOperation = 'destination-in'; artCtx.drawImage(mask, 0, 0, WIDTH, HEIGHT); }
+          context.drawImage(artLayer, 0, 0);
+        }
+        continue;
+      }
+      context.save(); context.translate(x + w / 2, y + h / 2); context.rotate((object.rotate || 0) * Math.PI / 180); context.scale((object.scale || 100) / 100, (object.scale || 100) / 100);
+      if (object.type === 'logo' && object.src) { const logo = await image(object.src); if (logo) { const factor = Math.min(w / logo.width, h / logo.height); const lw = logo.width * factor, lh = logo.height * factor; context.drawImage(logo, -lw / 2, -lh / 2, lw, lh); } }
+      else {
+        window.paperForgeText(context,object,WIDTH,w,h);
+      }
+      context.restore();
+    }
+    return canvas;
+  }
+  function cmykBytes(canvas) {
+    const rgba = canvas.getContext('2d').getImageData(0, 0, WIDTH, HEIGHT).data, output = new Uint8Array(WIDTH * HEIGHT * 4);
+    for (let source = 0, target = 0; source < rgba.length; source += 4, target += 4) {
+      const alpha = rgba[source + 3] / 255, r = (rgba[source] * alpha + 255 * (1 - alpha)) / 255, g = (rgba[source + 1] * alpha + 255 * (1 - alpha)) / 255, b = (rgba[source + 2] * alpha + 255 * (1 - alpha)) / 255;
+      const k = 1 - Math.max(r, g, b), denominator = 1 - k || 1;
+      output[target] = Math.round(255 * Math.max(0, (1 - r - k) / denominator)); output[target + 1] = Math.round(255 * Math.max(0, (1 - g - k) / denominator)); output[target + 2] = Math.round(255 * Math.max(0, (1 - b - k) / denominator)); output[target + 3] = Math.round(255 * k);
+    }
+    return output;
+  }
+  const bytes = value => new TextEncoder().encode(value);
+  const join = chunks => { const size = chunks.reduce((sum, chunk) => sum + chunk.length, 0), result = new Uint8Array(size); let at = 0; chunks.forEach(chunk => { result.set(chunk, at); at += chunk.length; }); return result; };
+  async function deflate(data) { if (!('CompressionStream' in window)) return { data, filter: '' }; const stream = new CompressionStream('deflate'), writer = stream.writable.getWriter(); writer.write(data); writer.close(); return { data: new Uint8Array(await new Response(stream.readable).arrayBuffer()), filter: ' /Filter /FlateDecode' }; }
+  async function buildPdf(cmyk) {
+    const image = await deflate(cmyk), pageWidth = (WIDTH / DPI * 72).toFixed(2), pageHeight = (HEIGHT / DPI * 72).toFixed(2), content = bytes(`q ${pageWidth} 0 0 ${pageHeight} 0 0 cm /Im0 Do Q`);
+    const header = join([bytes('%PDF-1.4\n%'), new Uint8Array([255, 255, 255, 255]), bytes('\n')]), chunks = [header], offsets = [0]; let position = header.length;
+    function object(number, body) { offsets[number] = position; const start = bytes(number + ' 0 obj\n'), end = bytes('\nendobj\n'); chunks.push(start, body, end); position += start.length + body.length + end.length; }
+    object(1, bytes('<< /Type /Catalog /Pages 2 0 R >>')); object(2, bytes('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+    object(3, bytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`));
+    object(4, join([bytes('<< /Length ' + content.length + ' >>\nstream\n'), content, bytes('\nendstream')]));
+    object(5, join([bytes(`<< /Type /XObject /Subtype /Image /Width ${WIDTH} /Height ${HEIGHT} /ColorSpace /DeviceCMYK /BitsPerComponent 8${image.filter} /Length ${image.data.length} >>\nstream\n`), image.data, bytes('\nendstream')]));
+    const xref = position; let table = 'xref\n0 6\n0000000000 65535 f \n'; for (let index = 1; index <= 5; index++) table += String(offsets[index]).padStart(10, '0') + ' 00000 n \n'; chunks.push(bytes(table + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`));
+    return new Blob([join(chunks)], { type: 'application/pdf' });
+  }
+  function buildTiff(cmyk) {
+    const count = 14, ifdSize = 2 + count * 12 + 4, bitsOffset = 8 + ifdSize, xResolutionOffset = bitsOffset + 8, yResolutionOffset = xResolutionOffset + 8, pixelsOffset = yResolutionOffset + 8, output = new Uint8Array(pixelsOffset + cmyk.length), view = new DataView(output.buffer); view.setUint16(0, 0x4949, false); view.setUint16(2, 42, true); view.setUint32(4, 8, true); view.setUint16(8, count, true);
+    const tags = [[256,4,1,WIDTH],[257,4,1,HEIGHT],[258,3,4,bitsOffset],[259,3,1,1],[262,3,1,5],[273,4,1,pixelsOffset],[277,3,1,4],[278,4,1,HEIGHT],[279,4,1,cmyk.length],[282,5,1,xResolutionOffset],[283,5,1,yResolutionOffset],[284,3,1,1],[296,3,1,2],[332,3,1,1]];
+    tags.forEach((tag, index) => { const offset = 10 + index * 12; view.setUint16(offset, tag[0], true); view.setUint16(offset + 2, tag[1], true); view.setUint32(offset + 4, tag[2], true); view.setUint32(offset + 8, tag[3], true); }); view.setUint32(10 + count * 12, 0, true); [8,8,8,8].forEach((value, index) => view.setUint16(bitsOffset + index * 2, value, true)); view.setUint32(xResolutionOffset, DPI, true); view.setUint32(xResolutionOffset + 4, 1, true); view.setUint32(yResolutionOffset, DPI, true); view.setUint32(yResolutionOffset + 4, 1, true); output.set(cmyk, pixelsOffset);
+    return new Blob([output], { type: 'image/tiff' });
+  }
+  function download(blob, filename) { const link=document.createElement('a'), url=URL.createObjectURL(blob); link.href=url; link.download=filename; link.style.display='none'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }
+  async function exportFile(type) { const button = type === 'pdf' ? exportPdf : exportTiff; button.disabled = true; const initial = button.textContent; button.textContent = 'Przygotowuję CMYK…'; try { const canvas = await renderProductionCanvas(), cmyk = cmykBytes(canvas); download(type === 'pdf' ? await buildPdf(cmyk) : buildTiff(cmyk), name() + '-CMYK.' + (type === 'pdf' ? 'pdf' : 'tif')); document.querySelector('#saveStatus').textContent = 'Pobrano plik ' + type.toUpperCase() + ' w CMYK'; } catch (error) { console.error(error); document.querySelector('#saveStatus').textContent = 'Nie udało się utworzyć pliku ' + type.toUpperCase(); } finally { button.disabled = false; button.textContent = initial; } }
+  window.emburnExports = { renderProductionCanvas, cmykBytes, buildPdf, buildTiff, name };
+  exportSvg.onclick = async () => { try { const canvas=await renderProductionCanvas(), svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image width="'+canvas.width+'" height="'+canvas.height+'" href="'+canvas.toDataURL('image/png')+'"/></svg>'; download(new Blob([svg],{type:'image/svg+xml'}),name()+'.svg'); } catch(error) { console.error('Eksport SVG:',error);document.querySelector('#saveStatus').textContent='Nie udało się utworzyć SVG'; } };
+  exportPdf.addEventListener('click', () => exportFile('pdf')); exportTiff.addEventListener('click', () => exportFile('tiff'));
+})();
+</script>
+<script>
+(() => {
+  const api = window.emburnEditor, editor = document.querySelector('#editor'), artboard = document.querySelector('#artboard'), properties = document.querySelector('.properties');
+  if (!api) return;
+  const backgroundKey = 'emburn-bletki-backgrounds', historyKey = 'emburn-bletki-history', projectsKey = 'emburn-bletki-projects', projectNameKey = 'emburn-bletki-project-name', guidesKey = 'emburn-bletki-guides';
+  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  const status = message => { document.querySelector('#saveStatus').textContent = message; };
+  const panel = (title, content) => { const section = document.createElement('section'); section.className = 'group utility-panel'; section.innerHTML = '<h3>' + title + '</h3>' + content; return section; };
+  const anchor = document.querySelector('.background-studio') || document.querySelector('.upload').closest('.group');
+
+  const historyPanel = panel('Historia zmian', '<div class="history-actions"><button id="undoProject" class="compact-button" type="button">↶ Cofnij</button><button id="redoProject" class="compact-button" type="button">↷ Ponów</button></div>');
+  const projectsPanel = panel('Zapisane projekty', '<div class="utility-row"><input id="projectName" class="utility-input" placeholder="Nazwa projektu"><button id="saveProject" class="compact-button primary-compact" type="button">Zapisz</button></div><div class="utility-row"><select id="projectList" class="utility-select"><option value="">Wybierz projekt…</option></select><button id="loadProject" class="compact-button" type="button">Wczytaj</button><button id="deleteProject" class="compact-button" type="button">Usuń</button></div><span class="guide-status">Zmiany zapisują się automatycznie pod bieżącą nazwą.</span>');
+  const layersPanel = panel('Warstwy', '<div id="layerList" class="layer-list"></div>');
+  const guidesPanel = panel('Prowadnice i przyciąganie', '<label class="utility-row"><input id="guidesVisible" type="checkbox"> Pokaż prowadnice</label><label class="utility-row"><input id="snapEnabled" type="checkbox"> Przyciągaj do środka, krawędzi i bigowania</label><div class="guide-actions"><button id="addVerticalGuide" class="compact-button" type="button">＋ pionowa</button><button id="addHorizontalGuide" class="compact-button" type="button">＋ pozioma</button></div><button id="clearGuides" class="compact-button" type="button">Wyczyść prowadnice</button><span class="guide-status">Przeciągnij niebieską linię na wykrojniku, aby ustawić własną prowadnicę.</span>');
+  anchor.before(historyPanel, projectsPanel, layersPanel, guidesPanel);
+
+  const snapshot = () => ({ project: api.getState(), backgrounds: read(backgroundKey, {}), at: Date.now() });
+  let history = read(historyKey, { past: [snapshot()], future: [] }), replaying = false, historyTimer;
+  function persistHistory() { try { save(historyKey, history); } catch (error) { console.warn('Historia pozostaje w pamięci bieżącej sesji:', error); } }
+  function updateHistoryButtons() { historyPanel.querySelector('#undoProject').disabled = history.past.length < 2; historyPanel.querySelector('#redoProject').disabled = history.future.length === 0; }
+  function recordHistory() { if (replaying) return; const next = snapshot(), previous = history.past.at(-1); if (JSON.stringify(previous?.project) === JSON.stringify(next.project) && JSON.stringify(previous?.backgrounds) === JSON.stringify(next.backgrounds)) return; history.past.push(next); if (history.past.length > 40) history.past.shift(); history.future = []; persistHistory(); updateHistoryButtons(); saveNamed(true); }
+  function restoreSnapshot(item) { replaying = true; save(backgroundKey, item.backgrounds || {}); api.setState(item.project); replaying = false; setTimeout(refresh, 0); }
+  historyPanel.querySelector('#undoProject').onclick = () => { if (history.past.length < 2) return; history.future.push(history.past.pop()); persistHistory(); restoreSnapshot(history.past.at(-1)); updateHistoryButtons(); status('Cofnięto ostatnią zmianę'); };
+  historyPanel.querySelector('#redoProject').onclick = () => { const target = history.future.pop(); if (!target) return; history.past.push(target); persistHistory(); restoreSnapshot(target); updateHistoryButtons(); status('Przywrócono zmianę'); };
+
+  const projectName = projectsPanel.querySelector('#projectName'), projectList = projectsPanel.querySelector('#projectList');
+  const transferControls=document.createElement('div'); transferControls.className='utility-row'; transferControls.innerHTML='<button id="exportProjectFile" class="compact-button" type="button">Eksportuj projekt</button><button id="importProjectFile" class="compact-button" type="button">Importuj projekt</button><input id="importProjectInput" type="file" accept=".json,application/json" hidden>'; projectsPanel.append(transferControls);
+  projectName.value = localStorage.getItem(projectNameKey) || 'Projekt bez nazwy';
+  let projectCache = read(projectsKey, {});
+  const dbReady = new Promise((resolve,reject) => { const request=indexedDB.open('emburn-studio-projects',1); request.onupgradeneeded=()=>request.result.createObjectStore('projects',{keyPath:'name'}); request.onsuccess=()=>resolve(request.result); request.onerror=()=>reject(request.error); });
+  async function dbAction(mode, action) { const db=await dbReady; return new Promise((resolve,reject)=>{const tx=db.transaction('projects',mode), store=tx.objectStore('projects'); let result; try { result=action(store); } catch(error) { reject(error); return; } tx.oncomplete=()=>resolve(result?.result); tx.onerror=()=>reject(tx.error); tx.onabort=()=>reject(tx.error || new Error('Zapis przerwany'));}); }
+  function renderProjects() { const current = projectName.value.trim(); projectList.innerHTML = '<option value="">Wybierz projekt…</option>'; Object.values(projectCache).sort((a,b) => b.updatedAt - a.updatedAt).forEach(item => { const option = document.createElement('option'); option.value = item.name; option.textContent = item.name + ' · ' + new Date(item.updatedAt).toLocaleString('pl-PL'); option.selected = item.name === current; projectList.append(option); }); }
+  async function saveNamed(silent = false) { const name=projectName.value.trim() || 'Projekt bez nazwy'; const item={name,updatedAt:Date.now(),project:api.getState(),backgrounds:read(backgroundKey,{}),filterDesigns:window.emburnFilterDesigns?.get() || read('emburn-filter-separate-designs',{}),filterColor:localStorage.getItem('emburn-filter-color')}; try { await dbAction('readwrite',store=>store.put(item)); projectCache[name]=item; projectName.value=name; try{localStorage.setItem(projectNameKey,name);}catch{} renderProjects(); if(!silent)status('Zapisano projekt: '+name); } catch(error) { console.error('Nie zapisano projektu:',error); status('Nie zapisano projektu — sprawdź pamięć przeglądarki'); if(!silent) alert('Nie udało się zapisać projektu. Dane pozostają w otwartym edytorze.'); } }
+  transferControls.querySelector('#exportProjectFile').onclick=()=>{try{const data={format:'paperforge-project',version:1,name:projectName.value.trim()||'Projekt bez nazwy',project:api.getState(),backgrounds:read(backgroundKey,{}),filterDesigns:window.emburnFilterDesigns?.get()||read('emburn-filter-separate-designs',{}),filterColor:window.emburnFilterDesigns?.getColor()||localStorage.getItem('emburn-filter-color')||'#ffffff',exportedAt:new Date().toISOString()},blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='paperforge-projekt.json';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('Przygotowano plik projektu');}catch(error){console.error(error);status('Nie udało się wyeksportować projektu');alert('Nie udało się wyeksportować projektu.');}};
+  const importInput=transferControls.querySelector('#importProjectInput');transferControls.querySelector('#importProjectFile').onclick=()=>importInput.click();
+  importInput.addEventListener('change',async()=>{const file=importInput.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.format!=='paperforge-project'||data.version!==1||!data.project||!['plain','filters'].every(p=>['front','back'].every(s=>Array.isArray(data.project[p]?.[s])))||!data.filterDesigns||!['cover_front','cover_back','papers_front','papers_back'].every(k=>Array.isArray(data.filterDesigns[k]))||!data.backgrounds||typeof data.backgrounds!=='object')throw new Error('Niepoprawny lub niekompletny plik projektu');await dbReady;const existing=await dbAction('readonly',store=>store.getAll());const names=new Set([...Object.keys(projectCache),...(existing||[]).map(item=>item.name)]);const base=String(data.name||'Importowany projekt').trim().slice(0,120)||'Importowany projekt';let name=base,index=2;while(names.has(name))name=base+' (import '+index+++')';const item={name,updatedAt:Date.now(),project:data.project,backgrounds:data.backgrounds,filterDesigns:data.filterDesigns,filterColor:typeof data.filterColor==='string'?data.filterColor:'#ffffff'};await dbAction('readwrite',store=>store.put(item));projectCache[name]=item;projectName.value=name;renderProjects();status('Zaimportowano projekt: '+name);alert('Zaimportowano projekt „'+name+'”. Wybierz go na liście i kliknij Wczytaj.');}catch(error){console.error('Import projektu:',error);status('Nie udało się zaimportować projektu');alert('Nie udało się zaimportować projektu: '+error.message);}finally{importInput.value='';}});
+  projectsPanel.querySelector('#saveProject').onclick = () => saveNamed();
+  projectsPanel.querySelector('#loadProject').onclick = () => { const item=projectCache[projectList.value]; if(!item)return; projectName.value=item.name; try{localStorage.setItem(projectNameKey,item.name);}catch{} if(item.filterDesigns)window.emburnFilterDesigns?.set(item.filterDesigns); if(item.filterColor)window.emburnFilterDesigns?.setColor(item.filterColor); restoreSnapshot(item); status('Wczytano projekt: '+item.name); };
+  projectsPanel.querySelector('#deleteProject').onclick = async () => { const name=projectList.value; if(!name)return; try { await dbAction('readwrite',store=>store.delete(name)); const legacy=read(projectsKey,{}); if(legacy[name]){delete legacy[name]; save(projectsKey,legacy);} delete projectCache[name]; renderProjects(); status('Usunięto zapis projektu'); } catch(error){console.error(error);status('Nie udało się usunąć projektu');} };
+  dbAction('readonly',store=>store.getAll()).then(items=>{for(const item of items||[])if(!item.internal)projectCache[item.name]=item;renderProjects();}).catch(error=>{console.error(error);status('Nie można otworzyć pamięci projektów');});
+
+  const layerList = layersPanel.querySelector('#layerList');
+  const currentList = state => { const where = api.getContext(); return state?.[where.product]?.[where.side] || []; };
+  function moveLayer(id, direction) { const state = api.getState(), list = currentList(state), index = list.findIndex(item => item.id === id); if (index < 0) return; const [item] = list.splice(index, 1); if (direction === 'top') list.push(item); else if (direction === 'bottom') list.unshift(item); else if (direction === 'up') list.splice(Math.min(list.length, index + 1), 0, item); else list.splice(Math.max(0, index - 1), 0, item); api.setState(state); }
+  function renderLayers() { const list = currentList(api.getState()), selected = artboard.querySelector('.object.selected')?.dataset.id; layerList.innerHTML = '<div class="layer-row"><span>▣ Tło (spad)</span><span>bazowe</span></div>'; [...list].reverse().forEach(item => { const row = document.createElement('div'); row.className = 'layer-row' + (item.id === selected ? ' active' : ''); const label = item.isProjectArtwork ? '⬒ Projekt wykrojnika' : (item.type === 'text' ? 'T ' + (item.text || 'Tekst').replace(/\n/g, ' ').slice(0, 22) : '▧ Grafika'); row.innerHTML = '<button class="compact-button" type="button" data-select="' + item.id + '">' + label + '</button><span class="layer-order"><button type="button" data-move="top" title="Na wierzch">↑↑</button><button type="button" data-move="up" title="Wyżej">↑</button><button type="button" data-move="down" title="Niżej">↓</button><button type="button" data-move="bottom" title="Na spód">↓↓</button></span>'; row.querySelector('[data-select]').onclick = () => artboard.querySelector('[data-id="' + item.id + '"]')?.click(); row.querySelectorAll('[data-move]').forEach(button => button.onclick = () => moveLayer(item.id, button.dataset.move)); layerList.append(row); }); }
+
+  const guideLayer = document.createElement('div'); guideLayer.className = 'guide-layer'; editor.append(guideLayer);
+  let guides = read(guidesKey, { visible: false, snap: true, vertical: [], horizontal: [] }), guideDrag = null;
+  const guidesVisible = guidesPanel.querySelector('#guidesVisible'), snapEnabled = guidesPanel.querySelector('#snapEnabled'); guidesVisible.checked = guides.visible; snapEnabled.checked = guides.snap;
+  function saveGuides() { save(guidesKey, guides); }
+  function positionGuideLayer() { const art = artboard.getBoundingClientRect(), host = editor.getBoundingClientRect(); guideLayer.style.left = art.left - host.left + 'px'; guideLayer.style.top = art.top - host.top + 'px'; guideLayer.style.width = art.width + 'px'; guideLayer.style.height = art.height + 'px'; guideLayer.hidden = !guides.visible; }
+  function renderGuides() { guideLayer.innerHTML = ''; positionGuideLayer(); if (!guides.visible) return; guides.vertical.forEach((value,index) => { const line = document.createElement('i'); line.className = 'guide-line vertical'; line.style.left = value + '%'; line.dataset.axis = 'vertical'; line.dataset.index = index; guideLayer.append(line); }); guides.horizontal.forEach((value,index) => { const line = document.createElement('i'); line.className = 'guide-line horizontal'; line.style.top = value + '%'; line.dataset.axis = 'horizontal'; line.dataset.index = index; guideLayer.append(line); }); }
+  function snapObject() { if (!guides.snap) return; const id = artboard.querySelector('.object.selected')?.dataset.id; if (!id) return; const state = api.getState(), list = currentList(state), item = list.find(object => object.id === id); if (!item) return; const candidatesX = [0,50,100,...guides.vertical], candidatesY = [0,50,65.86,69.61,100,...guides.horizontal], threshold = 1.3; const nearest = (values,candidates) => { let choice; values.forEach((value,offset) => candidates.forEach(candidate => { const distance = Math.abs(value-candidate); if (distance <= threshold && (!choice || distance < choice.distance)) choice = {value:candidate-offset,distance}; })); return choice?.value; }; const nextX = nearest([item.x,item.x+item.w/2,item.x+item.w],candidatesX), nextY = nearest([item.y,item.y+item.h/2,item.y+item.h],candidatesY); if (nextX === undefined && nextY === undefined) return; if (nextX !== undefined) item.x = Math.max(0,Math.min(100-item.w,nextX)); if (nextY !== undefined) item.y = Math.max(0,Math.min(100-item.h,nextY)); api.setState(state); }
+  guideLayer.addEventListener('pointerdown', event => { const line = event.target.closest('.guide-line'); if (!line) return; event.preventDefault(); guideDrag = {axis:line.dataset.axis,index:Number(line.dataset.index)}; line.setPointerCapture(event.pointerId); });
+  guideLayer.addEventListener('pointermove', event => { if (!guideDrag) return; const rect = guideLayer.getBoundingClientRect(), value = guideDrag.axis === 'vertical' ? (event.clientX-rect.left)/rect.width*100 : (event.clientY-rect.top)/rect.height*100; guides[guideDrag.axis === 'vertical' ? 'vertical' : 'horizontal'][guideDrag.index] = Math.max(0,Math.min(100,value)); renderGuides(); });
+  guideLayer.addEventListener('pointerup', () => { if (!guideDrag) return; guideDrag = null; saveGuides(); });
+  guidesVisible.onchange = () => { guides.visible = guidesVisible.checked; saveGuides(); renderGuides(); }; snapEnabled.onchange = () => { guides.snap = snapEnabled.checked; saveGuides(); };
+  guidesPanel.querySelector('#addVerticalGuide').onclick = () => { guides.vertical.push(50); guides.visible = true; guidesVisible.checked = true; saveGuides(); renderGuides(); }; guidesPanel.querySelector('#addHorizontalGuide').onclick = () => { guides.horizontal.push(50); guides.visible = true; guidesVisible.checked = true; saveGuides(); renderGuides(); }; guidesPanel.querySelector('#clearGuides').onclick = () => { guides.vertical=[]; guides.horizontal=[]; saveGuides(); renderGuides(); };
+  artboard.addEventListener('pointerup', () => setTimeout(snapObject,0)); new ResizeObserver(renderGuides).observe(editor);
+  function refresh() { renderLayers(); renderGuides(); renderProjects(); updateHistoryButtons(); }
+  document.addEventListener('projectchange', () => { const suppressed = replaying; clearTimeout(historyTimer); if (!suppressed) historyTimer = setTimeout(recordHistory,350); setTimeout(refresh,0); }); document.addEventListener('click', () => setTimeout(() => { renderLayers(); renderGuides(); },0));
+  renderProjects(); refresh();
+})();
+</script>
+<script>
+(() => {
+  const api = window.emburnEditor, exp = window.emburnExports;
+  if (!api || !exp) return;
+  const backgroundKey = 'emburn-bletki-backgrounds';
+  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const textBytes = text => new TextEncoder().encode(text);
+  const merge = parts => { const length = parts.reduce((sum, part) => sum + part.length, 0), data = new Uint8Array(length); let position = 0; parts.forEach(part => { data.set(part, position); position += part.length; }); return data; };
+  function crc32(bytes) { let crc = 0xffffffff; for (const byte of bytes) { crc ^= byte; for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0); } return (crc ^ 0xffffffff) >>> 0; }
+  function zip(files) {
+    const locals = [], central = [], entries = []; let offset = 0;
+    for (const file of files) { const filename = textBytes(file.name), data = file.data, checksum = crc32(data), local = new Uint8Array(30 + filename.length), view = new DataView(local.buffer); view.setUint32(0, 0x04034b50, true); view.setUint16(4, 20, true); view.setUint32(14, checksum, true); view.setUint32(18, data.length, true); view.setUint32(22, data.length, true); view.setUint16(26, filename.length, true); local.set(filename,30); locals.push(local,data); entries.push({filename,checksum,size:data.length,offset}); offset += local.length + data.length; }
+    const centralOffset = offset;
+    for (const entry of entries) { const item = new Uint8Array(46 + entry.filename.length), view = new DataView(item.buffer); view.setUint32(0,0x02014b50,true); view.setUint16(4,20,true); view.setUint16(6,20,true); view.setUint32(16,entry.checksum,true); view.setUint32(20,entry.size,true); view.setUint32(24,entry.size,true); view.setUint16(28,entry.filename.length,true); view.setUint32(42,entry.offset,true); item.set(entry.filename,46); central.push(item); offset += item.length; }
+    const end = new Uint8Array(22), endView = new DataView(end.buffer); endView.setUint32(0,0x06054b50,true); endView.setUint16(8,entries.length,true); endView.setUint16(10,entries.length,true); endView.setUint32(12,offset-centralOffset,true); endView.setUint32(16,centralOffset,true); return new Blob([merge([...locals,...central,end])],{type:'application/zip'});
+  }
+  function download(blob,name) { const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=name;link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000); }
+  const panel = document.createElement('section'); panel.className='group utility-panel'; panel.innerHTML='<h3>Paczka produkcyjna</h3><button id="downloadPackage" class="compact-button primary-compact" type="button">Pobierz ZIP produkcyjny</button><p class="zip-note">PDF CMYK, TIFF CMYK 300 DPI, podgląd SVG i dane projektu.</p>';
+  (document.querySelector('.background-studio') || document.querySelector('.upload').closest('.group')).before(panel);
+  panel.querySelector('#downloadPackage').onclick = async () => { const button=panel.querySelector('#downloadPackage'); button.disabled=true; button.textContent='Tworzę paczkę…'; try { const canvas=await exp.renderProductionCanvas(), cmyk=exp.cmykBytes(canvas), pdf=await exp.buildPdf(cmyk), tiff=exp.buildTiff(cmyk), preview='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image href="'+canvas.toDataURL('image/png')+'" width="'+canvas.width+'" height="'+canvas.height+'"/></svg>', base=exp.name(), files=[{name:base+'-CMYK.pdf',data:new Uint8Array(await pdf.arrayBuffer())},{name:base+'-CMYK.tif',data:new Uint8Array(await tiff.arrayBuffer())},{name:base+'-podglad.svg',data:textBytes(preview)},{name:base+'-projekt.json',data:textBytes(JSON.stringify({project:api.getState(),backgrounds:read(backgroundKey,{}),exportedAt:new Date().toISOString()},null,2))}]; download(zip(files),base+'-paczka-produkcyjna.zip'); document.querySelector('#saveStatus').textContent='Pobrano paczkę produkcyjną ZIP'; } catch(error) { console.error(error); document.querySelector('#saveStatus').textContent='Nie udało się utworzyć paczki ZIP'; } finally { button.disabled=false; button.textContent='Pobierz ZIP produkcyjny'; } };
+})();
+</script>
+<script>
+(() => {
+  const artboard = document.querySelector('#artboard');
+  const note = document.querySelector('.canvas-note');
+  if (!artboard || !note) return;
+  function updateCoverLayout() {
+    const filters = document.querySelector('[data-product].active')?.dataset.product === 'filters';
+    const cover = filters && document.body.dataset.filterKind !== 'papers';
+    const side = document.querySelector('[data-side].active')?.dataset.side || 'front';
+    const front = document.querySelector('[data-side="front"]');
+    const back = document.querySelector('[data-side="back"]');
+    const generic3d = document.querySelector('[data-view="3d"]');
+    const previewGroup = document.querySelector('.mini3d')?.closest('.group');
+    if (front) front.textContent = 'Awers';
+    if (back) back.textContent = 'Rewers';
+    if (generic3d) generic3d.hidden = filters;
+    if (previewGroup) previewGroup.hidden = filters;
+    if (cover) {
+      artboard.style.aspectRatio = '2481 / 1612';
+      artboard.style.setProperty('--mask', "url('assets/cover-mask.svg')");
+      artboard.style.setProperty('--dieline', "url('assets/cover-dieline.svg')");
+      note.textContent = 'Wykrojnik okładki — awers i rewers są projektowane oddzielnie.';
+    } else {
+      artboard.style.aspectRatio = '1960 / 1494';
+      artboard.style.setProperty('--mask', "url('assets/bleed-mask.svg')");
+      artboard.style.setProperty('--dieline', "url('assets/dieline-" + (side === 'front' ? 'awers' : 'rewers') + ".svg')");
+      note.textContent = 'Wykrojnik ' + (side === 'front' ? 'awersu' : 'rewersu') + ' — linie są tylko pomocą w projekcie 2D.';
+    }
+  }
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-product],[data-side]')) setTimeout(updateCoverLayout, 0);
+  });
+  updateCoverLayout();
+})();
+</script>
+<script src="assets/vendor/babylon/babylon-5.50.1.js"></script>
+<script src="assets/vendor/babylon/babylonjs-loaders-5.50.1.min.js"></script>
+<script src="assets/bigowanie.js"></script>
+<script>
+/* Babylon.js 5.50.1 — jedna scena, trwałe DynamicTexture, pełne doświetlenie frontu i render na żądanie. */
+(() => {
+  const api=window.emburnEditor,editor=document.querySelector('#editor'),switches=document.querySelector('.switches');if(!api||!editor||!switches||!window.BABYLON)return;
+  const $=s=>document.querySelector(s),status=$('#saveStatus'),clone=v=>JSON.parse(JSON.stringify(v)),read=(k,f={})=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}};
+  const product=()=>document.querySelector('[data-product].active')?.dataset.product||'plain',side=()=>document.querySelector('[data-side].active')?.dataset.side||'front',isSet=()=>product()==='filters';
+  const backgroundKey='emburn-bletki-backgrounds',designKey='emburn-filter-separate-designs',colorKey='emburn-filter-color';let kind='cover',designs=null,applying=false,timer=0,running=false,queued=false,visible='2d',frame=0,calibration=false,activeBuffer=null;
+  $('.mini3d')?.closest('.group')?.setAttribute('hidden','');
+  const canvas=document.createElement('canvas');canvas.className='three-stage';canvas.hidden=true;canvas.setAttribute('aria-label','Interaktywny podgląd 3D zestawu');editor.append(canvas);
+  const view=document.createElement('div');view.className='switches';view.innerHTML='<button class="view-button active" type="button" data-b-view="2d">Projekt 2D</button><button class="view-button" type="button" data-b-view="3d">Podgląd 3D</button>';switches.prepend(view);
+  const kinds=document.createElement('div');kinds.className='switches';kinds.hidden=true;kinds.innerHTML='<button class="view-button active" type="button" data-b-kind="cover">Okładka</button><button class="view-button" type="button" data-b-kind="papers">Bletka</button>';switches.prepend(kinds);
+  const setButton=document.createElement('button');setButton.className='set3d-button';setButton.type='button';setButton.hidden=true;setButton.textContent='Zestaw 3D';switches.append(setButton);const calibrationButton=document.createElement('button');calibrationButton.className='set3d-button';calibrationButton.type='button';calibrationButton.hidden=true;calibrationButton.textContent='Kalibracja UV';switches.append(calibrationButton);
+  const panel=document.createElement('section');panel.className='group utility-panel filter-color-panel';panel.hidden=true;panel.innerHTML='<h3>Kolor filtrów</h3><p class="background-help">Wybierz kolor filtrów.</p><div class="color-row"><button class="swatch" type="button" data-filter="#ffffff" style="background:#fff" aria-label="Biały"></button><button class="swatch" type="button" data-filter="#a77b51" style="background:#a77b51" aria-label="Brązowy kraft"></button><button class="swatch" type="button" data-filter="#d71920" style="background:#d71920" aria-label="Czerwony"></button><button class="swatch" type="button" data-filter="#f3cf46" style="background:#f3cf46" aria-label="Żółty"></button><button class="swatch" type="button" data-filter="#808000" style="background:#808000" aria-label="Oliwkowy"></button><button class="swatch" type="button" data-filter="#111111" style="background:#111" aria-label="Czarny"></button><button class="swatch" type="button" data-filter="#ed70a6" style="background:#ed70a6" aria-label="Różowy"></button><button class="swatch" type="button" data-filter="#49a6d8" style="background:#49a6d8" aria-label="Niebieski"></button></div>';(document.querySelector('.background-studio')||document.querySelector('.upload')?.closest('.group'))?.before(panel);
+  const colors=Array.from(panel.querySelectorAll('[data-filter]'),b=>b.dataset.filter.toLowerCase());let filterColor=colors.includes((localStorage.getItem(colorKey)||'').toLowerCase())?(localStorage.getItem(colorKey)||'#ffffff').toLowerCase():'#ffffff';
+  const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,disableWebGL2Support:false},false);engine.setHardwareScalingLevel(1/Math.min(window.devicePixelRatio||1,2));
+  const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.92,.95,.97,1);scene.ambientColor=new BABYLON.Color3(.35,.35,.38);
+  const camera=new BABYLON.ArcRotateCamera('paperforge-camera',-Math.PI/2,1.08,.24,BABYLON.Vector3.Zero(),scene);scene.activeCamera=camera;camera.minZ=.001;camera.maxZ=10;camera.lowerRadiusLimit=.06;camera.upperRadiusLimit=2;camera.wheelDeltaPercentage=.01;camera.attachControl(canvas,true);
+  /* Oświetlenie studyjne zamiast trzech mocnych świateł naraz (które przepalały biel):
+     miękkie światło otoczenia z góry + jedno światło kluczowe z lewej góry, które podąża za kamerą. Bez tone mappingu, żeby kolory druku były wierne. */
+  const hemi=new BABYLON.HemisphericLight('hemisphere',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.66;hemi.diffuse=new BABYLON.Color3(1,1,1);hemi.groundColor=new BABYLON.Color3(.43,.43,.44);hemi.specular=BABYLON.Color3.Black();
+  const lamp=new BABYLON.DirectionalLight('key',new BABYLON.Vector3(.5,-.55,.72),scene);lamp.intensity=1.0;lamp.specular=new BABYLON.Color3(.3,.3,.3);
+  const keyLocal=new BABYLON.Vector3(.5,-.55,.72);function aimKey(){lamp.direction=camera.getDirection(keyLocal)}camera.onViewMatrixChangedObservable.add(aimKey);aimKey();
+  let contact=null;function contactShadow(min,max){if(contact){contact.material?.diffuseTexture?.dispose();contact.material?.dispose();contact.dispose()}const w=max.x-min.x,d=max.z-min.z;if(!(w>0)||!(d>0))return;const depth=Math.max(d*2.2,w*.16);contact=BABYLON.MeshBuilder.CreateGround('paperforge-contact-shadow',{width:w*1.32,height:depth},scene);contact.position=new BABYLON.Vector3((min.x+max.x)/2,min.y-Math.max(.0002,(max.y-min.y)*.002),(min.z+max.z)/2);contact.isPickable=false;const tex=new BABYLON.DynamicTexture('contact-shadow-texture',{width:256,height:256},scene,true);const c=tex.getContext(),g=c.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(20,32,50,.30)');g.addColorStop(.5,'rgba(20,32,50,.14)');g.addColorStop(1,'rgba(20,32,50,0)');c.clearRect(0,0,256,256);c.fillStyle=g;c.fillRect(0,0,256,256);tex.hasAlpha=true;tex.update();const m=new BABYLON.StandardMaterial('contact-shadow-material',scene);m.diffuseTexture=tex;m.useAlphaFromDiffuseTexture=true;m.disableLighting=true;m.emissiveColor=BABYLON.Color3.White();m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;contact.material=m;contact.alphaIndex=-1}
+  const diagnostic=BABYLON.MeshBuilder.CreateBox('paperforge-render-test',{size:.04},scene);const diagnosticMaterial=new BABYLON.StandardMaterial('paperforge-render-test-material',scene);diagnosticMaterial.diffuseColor=new BABYLON.Color3(1,0.05,0.05);diagnosticMaterial.emissiveColor=new BABYLON.Color3(.35,0,0);diagnostic.material=diagnosticMaterial;camera.onViewMatrixChangedObservable.add(requestRender);
+  let foldX=1;const model={},imageCache=new Map(),surface={plain_front:makeSurface('plain-front',1960,1494),plain_back:makeSurface('plain-back',1960,1494),cover_front:makeSurface('cover-front',2481,1612),cover_back:makeSurface('cover-back',2481,1612),papers_front:makeSurface('papers-front',1960,1494),papers_back:makeSurface('papers-back',1960,1494)};
+  function makeSurface(name,width,height){const texture=new BABYLON.DynamicTexture(name,{width,height},scene,false,BABYLON.Texture.BILINEAR_SAMPLINGMODE,BABYLON.Engine.TEXTUREFORMAT_RGBA,false);texture.anisotropicFilteringLevel=4;texture.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE;texture.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;texture.uScale=1;texture.vScale=1;texture.uOffset=0;texture.vOffset=0;return{texture,ctx:texture.getContext(),width,height};}
+  function requestRender(){if(frame||canvas.hidden)return;frame=requestAnimationFrame(()=>{frame=0;engine.resize();scene.render();});}
+  canvas.addEventListener('pointerdown',requestRender);canvas.addEventListener('pointermove',event=>{if(event.buttons)requestRender()});canvas.addEventListener('wheel',requestRender,{passive:true});
+  new ResizeObserver(requestRender).observe(editor);
+  function findMaterial(name){return scene.materials.find(m=>m.name===name)}
+  function assign(name,item){const material=findMaterial(name);if(!material)return false;if('albedoTexture'in material)material.albedoTexture=item.texture;if('baseTexture'in material)material.baseTexture=item.texture;if('albedoColor'in material)material.albedoColor=BABYLON.Color3.White();if('baseColor'in material)material.baseColor=BABYLON.Color3.White();if('twoSidedLighting'in material)material.twoSidedLighting=true;return true;}
+  async function load(which){if(model[which])return model[which];const file=which==='plain'?'assets/papers-front-back.glb':'assets/zestaw_v2.glb';const result=await BABYLON.SceneLoader.ImportMeshAsync('', '', file, scene);const asset={meshes:result.meshes};asset.meshes.forEach(mesh=>{mesh.setEnabled(false);mesh.isVisible=false});model[which]=asset;result.meshes.forEach(mesh=>{const m=mesh.material;if(m&&'roughness'in m){m.roughness=Math.max(m.roughness??0,.85);if('metallic'in m)m.metallic=0;if('environmentIntensity'in m)m.environmentIntensity=1}});if(which==='plain'){assign('side1',surface.plain_front);assign('side2',surface.plain_back)}else{assign('okladka_side1',surface.cover_front);assign('okladka_side2',surface.cover_back);assign('bletka_side1',surface.papers_front);assign('bletka_side2',surface.papers_back);result.meshes.forEach(mesh=>{if(mesh.material)mesh.material.backFaceCulling=false});try{asset.fold=Bigowanie.create(result.meshes);asset.fold.setOtwarcie(foldX)}catch(error){console.error('Bigowanie:',error)}}return asset;}
+  function fit(asset){const meshes=asset.meshes.filter(m=>m.getTotalVertices?.()>0);let min=new BABYLON.Vector3(Infinity,Infinity,Infinity),max=new BABYLON.Vector3(-Infinity,-Infinity,-Infinity);meshes.forEach(mesh=>{const box=mesh.getBoundingInfo().boundingBox;min=BABYLON.Vector3.Minimize(min,box.minimumWorld);max=BABYLON.Vector3.Maximize(max,box.maximumWorld)});const center=min.add(max).scale(.5),radius=Math.max(max.x-min.x,max.y-min.y,max.z-min.z,.01)*1.8;camera.setTarget(center);camera.radius=radius;contactShadow(min,max);}
+  async function show(which){try{status.textContent='Wczytywanie modelu 3D…';diagnostic.isVisible=true;engine.resize();scene.render();requestRender();const asset=await load(which);Object.entries(model).forEach(([key,value])=>value.meshes.forEach(mesh=>{const enabled=key===which;mesh.setEnabled(enabled);mesh.isVisible=enabled}));diagnostic.isVisible=false;fit(asset);engine.resize();scene.render();requestRender();status.textContent='Projekt roboczy';}catch(error){console.error('Babylon GLB:',error);status.textContent='Nie udało się wczytać modelu 3D — sprawdź konsolę'}}
+  function img(src){if(!imageCache.has(src))imageCache.set(src,new Promise(resolve=>{const value=new Image();value.onload=()=>resolve(value);value.onerror=()=>resolve(null);value.src=src}));return imageCache.get(src)}
+  const UV={cover_back:{x:.045,y:0,sx:1,sy:1},papers_front:{x:-.0112,y:-.0117,sx:1.001,sy:1.0015},papers_back:{x:.0114,y:-.0117,sx:1.001,sy:1.0015}};
+  async function paint(item,objects,background,t={x:0,y:0,sx:1,sy:1},maskSrc='assets/bleed-mask.svg'){const{ctx,width,height,texture}=item;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle=background||'#fff';ctx.fillRect(0,0,width,height);ctx.setTransform(t.sx,0,0,t.sy,t.x*width,t.y*height);const mask=await img(maskSrc);for(const object of objects||[]){const x=object.x/100*width,y=object.y/100*height,w=object.w/100*width,h=object.h/100*height;if(object.isProjectArtwork&&object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const artLayer=document.createElement('canvas');artLayer.width=width;artLayer.height=height;const artCtx=artLayer.getContext('2d');artCtx.translate(x+w/2,y+h/2);artCtx.rotate((object.rotate||0)*Math.PI/180);artCtx.scale((object.scale||100)/100,(object.scale||100)/100);artCtx.drawImage(logo,-w/2,-h/2,w,h);if(mask){artCtx.setTransform(1,0,0,1,0,0);artCtx.globalCompositeOperation='destination-in';artCtx.drawImage(mask,0,0,width,height);}ctx.drawImage(artLayer,0,0);}continue;}ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate((object.rotate||0)*Math.PI/180);ctx.scale((object.scale||100)/100,(object.scale||100)/100);if(object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const factor=Math.min(w/logo.width,h/logo.height);ctx.drawImage(logo,-logo.width*factor/2,-logo.height*factor/2,logo.width*factor,logo.height*factor)}}else window.paperForgeText(ctx,object,width,w,h);ctx.restore()}texture.update(false)}
+  function paintCalibration(item,label,color){const{ctx,width,height,texture}=item;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle=color;ctx.fillRect(0,0,width,height);ctx.strokeStyle='#111';ctx.lineWidth=Math.max(2,width/800);for(let i=0;i<=8;i++){const x=i/8*width,y=i/8*height;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke()}ctx.fillStyle='#111';ctx.font='900 '+Math.round(width*.07)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,width/2,height/2);ctx.font='700 '+Math.round(width*.025)+'px Arial';ctx.fillText('GÓRA ↑',width/2,height*.10);ctx.fillText('LEWO ←',width*.12,height/2);ctx.fillText('PRAWO →',width*.88,height/2);ctx.fillStyle='#fff';ctx.fillText('0,0',width*.04,height*.04);ctx.fillText('1,1',width*.96,height*.96);texture.update(false)}
+  function readDesigns(){if(designs)return clone(designs);return read(designKey,{})}function writeDesigns(next){designs=clone(next);window.emburnDraftStore.save(designKey,next)}function bufferKey(nextKind=kind,nextSide=side()){return nextKind+'_'+nextSide}function ensure(){const state=api.getState(),saved=readDesigns();saved.cover_front??=clone(state.filters?.front||[]);saved.cover_back??=clone(state.filters?.back||[]);saved.papers_front??=clone(state.plain?.front||[]);saved.papers_back??=clone(state.plain?.back||[]);writeDesigns(saved);return saved}function saveBuffer(){if(!isSet()||applying||!activeBuffer)return;const saved=ensure(),state=api.getState(),activeSide=activeBuffer.endsWith('_back')?'back':'front';saved[activeBuffer]=clone(state.filters?.[activeSide]||[]);writeDesigns(saved)}function loadBuffer(){if(!isSet())return;const key=bufferKey(),targetSide=side(),saved=ensure(),state=api.getState();state.filters||={};state.filters[targetSide]=clone(saved[key]||[]);applying=true;api.setState(state);applying=false;activeBuffer=key}
+  window.emburnFilterDesigns={get:()=>{saveBuffer();return readDesigns()},set:value=>{writeDesigns(value);loadBuffer();schedule(true)},getColor:()=>filterColor,setColor:setColor};
+  Promise.all([window.emburnDraftStore.get('emburn-bletki-v2'),window.emburnDraftStore.get(designKey)]).then(([savedProject,savedDesigns])=>{if(savedDesigns)designs=clone(savedDesigns);if(savedProject?.plain?.front&&savedProject?.filters){applying=true;api.setState(savedProject);applying=false}if(isSet())loadBuffer();schedule(true)}).catch(()=>{});
+  function filterMaterials(){return['filtry_side1','filtry_side2','filtry_edge'].map(findMaterial).filter(Boolean)}function setColor(value){filterColor=colors.includes(String(value).toLowerCase())?String(value).toLowerCase():'#ffffff';localStorage.setItem(colorKey,filterColor);panel.querySelectorAll('[data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter===filterColor));filterMaterials().forEach(material=>{if('albedoTexture'in material)material.albedoTexture=null;if('baseTexture'in material)material.baseTexture=null;if('albedoColor'in material)material.albedoColor=BABYLON.Color3.FromHexString(filterColor);if('baseColor'in material)material.baseColor=BABYLON.Color3.FromHexString(filterColor)});requestRender()}
+  async function sync(){const state=api.getState(),background=read(backgroundKey,{});if(calibration&&isSet()){paintCalibration(surface.cover_front,'OKŁADKA · AWERS','#63b8e9');paintCalibration(surface.cover_back,'OKŁADKA · REWERS','#f39a9a');paintCalibration(surface.papers_front,'BLETKA · AWERS','#8cdb77');paintCalibration(surface.papers_back,'BLETKA · REWERS','#f4d36a');setColor(filterColor)}else if(isSet()){const saved=ensure();await Promise.all([paint(surface.cover_front,saved.cover_front,background.filters?.front||'#fff',{x:0,y:0,sx:1,sy:1},'assets/cover-mask.svg'),paint(surface.cover_back,saved.cover_back,background.filters?.back||'#fff',UV.cover_back,'assets/cover-mask.svg'),paint(surface.papers_front,saved.papers_front,background.filters_papers?.front||'#fff',UV.papers_front,'assets/bleed-mask.svg'),paint(surface.papers_back,saved.papers_back,background.filters_papers?.back||'#fff',UV.papers_back,'assets/bleed-mask.svg')]);setColor(filterColor)}else await Promise.all([paint(surface.plain_front,state.plain?.front||[],background.plain?.front||'#fff',UV.papers_front,'assets/bleed-mask.svg'),paint(surface.plain_back,state.plain?.back||[],background.plain?.back||'#fff',UV.papers_back,'assets/bleed-mask.svg')]);requestRender()}
+  function schedule(now=false){clearTimeout(timer);timer=setTimeout(async()=>{queued=true;if(running)return;running=true;while(queued){queued=false;await sync()}running=false},now?0:200)}
+  function update2d(){const art=$('#artboard'),note=$('.canvas-note'),cover=isSet()&&kind==='cover';art.style.aspectRatio=cover?'2481 / 1612':'1960 / 1494';art.style.setProperty('--mask',cover?"url('assets/cover-mask.svg')":"url('assets/bleed-mask.svg')");art.style.setProperty('--dieline',cover?"url('assets/cover-dieline.svg')":"url('assets/dieline-"+(side()==='front'?'awers':'rewers')+".svg')");note.textContent=cover?'Wykrojnik okładki — awers i rewers są projektowane oddzielnie.':'Wykrojnik '+(side()==='front'?'awersu':'rewersu')+' — linie są tylko pomocą w projekcie 2D.'}
+  const snapshot=document.createElement('button');snapshot.type='button';snapshot.className='snapshot-3d';snapshot.textContent='📷 Pobierz podgląd';snapshot.hidden=true;editor.append(snapshot);snapshot.onclick=()=>canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='paperforge-podglad-3d.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000)},'image/png');
+  /* Składanie okładki zestawu (bigowanie.js): suwak otwarcia, kąt klapki bletki i płynny przycisk Otwórz / Zamknij. */
+  const foldPanel=document.createElement('div');foldPanel.className='fold-panel';foldPanel.innerHTML='<button type="button" data-fold-toggle>Zamknij</button><label>Otwarcie <input type="range" min="0" max="1" step="0.005" value="1" data-fold-open></label><label>Klapka bletki <input type="range" min="1" max="75" step="0.5" value="18" data-fold-flap></label>';editor.append(foldPanel);
+  const foldToggle=foldPanel.querySelector('[data-fold-toggle]'),foldOpen=foldPanel.querySelector('[data-fold-open]'),foldFlap=foldPanel.querySelector('[data-fold-flap]');let foldAnim=0;
+  function foldApi(){return model.set?.fold}
+  function foldSet(x){foldX=Math.min(1,Math.max(0,x));const f=foldApi();if(!f)return;f.setOtwarcie(foldX);foldOpen.value=foldX;foldFlap.value=Bigowanie.pozycja(foldX).klapka;foldToggle.textContent=foldX>.5?'Zamknij':'Otwórz';scene.render();requestRender()}
+  function foldStop(){if(foldAnim){cancelAnimationFrame(foldAnim);foldAnim=0}}
+  function foldGo(target){foldStop();const from=foldX,span=Math.abs(target-from);if(!span)return;const ms=2200*span,t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;foldSet(from+(target-from)*e);foldAnim=k<1?requestAnimationFrame(step):0};foldAnim=requestAnimationFrame(step)}
+  foldToggle.onclick=()=>foldGo(foldX>.5?0:1);foldOpen.oninput=()=>{foldStop();foldSet(+foldOpen.value)};foldFlap.oninput=()=>{foldStop();const f=foldApi();if(!f)return;f.setKlapka(+foldFlap.value);scene.render();requestRender()};
+  window.emburnFold={set:foldSet,go:foldGo,get:()=>foldX};
+  async function setView(next){visible=next;editor.classList.toggle('view-set',next==='set');canvas.hidden=next==='2d';editor.classList.toggle('view-3d',next!=='2d');view.querySelectorAll('[data-b-view]').forEach(button=>button.classList.toggle('active',button.dataset.bView===next));setButton.classList.toggle('active',next==='set');snapshot.hidden=next==='2d';if(next==='2d'){update2d();return}await show(next==='set'?'set':'plain');schedule(true)}
+  function layout(){const filters=isSet();kinds.hidden=!filters;panel.hidden=!filters;setButton.hidden=!filters;calibrationButton.hidden=true;view.querySelector('[data-b-view="3d"]').hidden=filters;if(!filters&&visible==='set')setView('2d');update2d()}
+  view.onclick=event=>{const button=event.target.closest('[data-b-view]');if(button)setView(button.dataset.bView)};kinds.onclick=event=>{const button=event.target.closest('[data-b-kind]');if(!button)return;saveBuffer();kind=button.dataset.bKind;document.body.dataset.filterKind=kind;kinds.querySelectorAll('[data-b-kind]').forEach(item=>item.classList.toggle('active',item===button));loadBuffer();update2d();schedule(true)};setButton.onclick=()=>setView('set');calibrationButton.onclick=()=>{calibration=!calibration;calibrationButton.classList.toggle('active',calibration);calibrationButton.textContent=calibration?'Wyłącz kalibrację':'Kalibracja UV';if(calibration)setView('set');schedule(true)};panel.onclick=event=>{const button=event.target.closest('[data-filter]');if(button)setColor(button.dataset.filter)};
+  document.addEventListener('click',event=>{if(!event.target.closest('[data-product],[data-side]'))return;const wasSet=isSet();if(wasSet)saveBuffer();const switchProduct=!!event.target.closest('[data-product]');if(switchProduct){kind='cover';document.body.dataset.filterKind=kind;kinds.querySelectorAll('[data-b-kind]').forEach(item=>item.classList.toggle('active',item.dataset.bKind===kind))}setTimeout(()=>{if(isSet())loadBuffer();layout();if(switchProduct||(visible==='set'&&!isSet()))setView('2d');schedule(true)},0)},true);document.addEventListener('projectchange',()=>{if(isSet()&&!applying)saveBuffer();schedule()});setColor(filterColor);layout();schedule(true)
+})();
+</script>
+<script>
+/* Artboard zawsze w poprawnych proporcjach — dopasowany do dostępnego miejsca w edytorze (bez ściskania w pionie). */
+(() => {
+  const editor = document.querySelector('#editor'), art = document.querySelector('#artboard');
+  if (!editor || !art) return;
+  function ratio() { const m = String(art.style.aspectRatio || '1960 / 1494').match(/([\d.]+)\s*\/\s*([\d.]+)/); return m ? m[1] / m[2] : 1960 / 1494; }
+  function fitArtboard() {
+    if (editor.classList.contains('view-3d')) return;
+    const cs = getComputedStyle(editor), pad = side => parseFloat(cs['padding' + side]) || 0;
+    const availW = editor.clientWidth - pad('Left') - pad('Right'), availH = editor.clientHeight - pad('Top') - pad('Bottom');
+    if (availW <= 0 || availH <= 0) return;
+    const width = Math.max(120, Math.min(availW * 0.9, 960, availH * ratio()));
+    const value = width.toFixed(2) + 'px';
+    if (art.style.width !== value) { art.style.width = value; window.dispatchEvent(new Event('resize')); }
+  }
+  new ResizeObserver(fitArtboard).observe(editor);
+  new MutationObserver(fitArtboard).observe(art, { attributes: true, attributeFilter: ['style'] });
+  new MutationObserver(() => setTimeout(fitArtboard, 0)).observe(editor, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('click', () => setTimeout(fitArtboard, 0));
+  fitArtboard();
+})();
+</script>
+<script>
+/* Numer wersji projektu — rośnie o 1 po każdej edycji (zmiana zawartości wywołana przez użytkownika) i jest pamiętany w przeglądarce. */
+(() => {
+  const api = window.emburnEditor, statusEl = document.querySelector('#saveStatus');
+  if (!api || !statusEl) return;
+  const KEY = 'emburn-bletki-version';
+  let version = Math.max(1, parseInt(localStorage.getItem(KEY) || '1', 10) || 1);
+  const group = document.createElement('div'); group.style.cssText = 'display:flex;align-items:center;gap:8px';
+  const badge = document.createElement('span'); badge.className = 'status'; badge.id = 'versionBadge'; badge.style.fontWeight = '700';
+  statusEl.before(group); group.append(badge, statusEl);
+  const show = (when) => { badge.textContent = 'Wersja ' + version; badge.title = 'Numer wersji projektu — zwiększa się po każdej edycji' + (when ? ' · ostatnia zmiana ' + when : ''); };
+  const snap = () => { try { return JSON.stringify([api.getState(), localStorage.getItem('emburn-bletki-backgrounds'), localStorage.getItem('emburn-filter-color')]); } catch (error) { return ''; } };
+  let last = snap(), activity = 0, skipUntil = 0, timer = 0;
+  /* Aktywność użytkownika odróżnia edycję od automatycznego wczytania zapisu. */
+  ['pointerdown', 'pointerup', 'input', 'change', 'click', 'keydown'].forEach(type => document.addEventListener(type, () => { activity = Date.now(); }, true));
+  /* Przełączenie produktu, strony lub widoku nie jest edycją projektu. */
+  document.addEventListener('click', event => { if (event.target.closest('[data-product],[data-side],[data-b-kind],[data-b-view]')) skipUntil = Date.now() + 600; }, true);
+  function check() {
+    const now = snap(); if (now === last) return; last = now;
+    if (Date.now() < skipUntil || Date.now() - activity > 2500) return;
+    version += 1; try { localStorage.setItem(KEY, String(version)); } catch (error) {}
+    show(new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+  }
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(check, 350); };
+  ['projectchange', 'click', 'input', 'change'].forEach(type => document.addEventListener(type, schedule));
+  window.emburnVersion = { get: () => version };
+  show();
+})();
+</script>
+</body></html>

@@ -561,9 +561,12 @@ window.emburnDraftStore = (() => {
   const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,disableWebGL2Support:false},false);engine.setHardwareScalingLevel(1/Math.min(window.devicePixelRatio||1,2));
   const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.92,.95,.97,1);scene.ambientColor=new BABYLON.Color3(.35,.35,.38);
   const camera=new BABYLON.ArcRotateCamera('paperforge-camera',-Math.PI/2,1.08,.24,BABYLON.Vector3.Zero(),scene);scene.activeCamera=camera;camera.minZ=.001;camera.maxZ=10;camera.lowerRadiusLimit=.06;camera.upperRadiusLimit=2;camera.wheelDeltaPercentage=.01;camera.attachControl(canvas,true);
-  const hemi=new BABYLON.HemisphericLight('hemisphere',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=1.2;hemi.groundColor=new BABYLON.Color3(.76,.78,.82);
-  const lamp=new BABYLON.DirectionalLight('key',new BABYLON.Vector3(-.4,-1,.6),scene);lamp.position=new BABYLON.Vector3(.5,1,.8);lamp.intensity=1.0;
-  const camLight=new BABYLON.PointLight('camFill',new BABYLON.Vector3(0,0,0),scene);camLight.intensity=.85;camLight.parent=camera;
+  /* Oświetlenie studyjne zamiast trzech mocnych świateł naraz (które przepalały biel):
+     miękkie światło otoczenia z góry + jedno światło kluczowe z lewej góry, które podąża za kamerą. Bez tone mappingu, żeby kolory druku były wierne. */
+  const hemi=new BABYLON.HemisphericLight('hemisphere',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.66;hemi.diffuse=new BABYLON.Color3(1,1,1);hemi.groundColor=new BABYLON.Color3(.43,.43,.44);hemi.specular=BABYLON.Color3.Black();
+  const lamp=new BABYLON.DirectionalLight('key',new BABYLON.Vector3(.5,-.55,.72),scene);lamp.intensity=1.0;lamp.specular=new BABYLON.Color3(.3,.3,.3);
+  const keyLocal=new BABYLON.Vector3(.5,-.55,.72);function aimKey(){lamp.direction=camera.getDirection(keyLocal)}camera.onViewMatrixChangedObservable.add(aimKey);aimKey();
+  let contact=null;function contactShadow(min,max){if(contact){contact.material?.diffuseTexture?.dispose();contact.material?.dispose();contact.dispose()}const w=max.x-min.x,d=max.z-min.z;if(!(w>0)||!(d>0))return;const depth=Math.max(d*2.2,w*.16);contact=BABYLON.MeshBuilder.CreateGround('paperforge-contact-shadow',{width:w*1.32,height:depth},scene);contact.position=new BABYLON.Vector3((min.x+max.x)/2,min.y-Math.max(.0002,(max.y-min.y)*.002),(min.z+max.z)/2);contact.isPickable=false;const tex=new BABYLON.DynamicTexture('contact-shadow-texture',{width:256,height:256},scene,true);const c=tex.getContext(),g=c.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(20,32,50,.30)');g.addColorStop(.5,'rgba(20,32,50,.14)');g.addColorStop(1,'rgba(20,32,50,0)');c.clearRect(0,0,256,256);c.fillStyle=g;c.fillRect(0,0,256,256);tex.hasAlpha=true;tex.update();const m=new BABYLON.StandardMaterial('contact-shadow-material',scene);m.diffuseTexture=tex;m.useAlphaFromDiffuseTexture=true;m.disableLighting=true;m.emissiveColor=BABYLON.Color3.White();m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;contact.material=m;contact.alphaIndex=-1}
   const diagnostic=BABYLON.MeshBuilder.CreateBox('paperforge-render-test',{size:.04},scene);const diagnosticMaterial=new BABYLON.StandardMaterial('paperforge-render-test-material',scene);diagnosticMaterial.diffuseColor=new BABYLON.Color3(1,0.05,0.05);diagnosticMaterial.emissiveColor=new BABYLON.Color3(.35,0,0);diagnostic.material=diagnosticMaterial;camera.onViewMatrixChangedObservable.add(requestRender);
   const model={},imageCache=new Map(),surface={plain_front:makeSurface('plain-front',1960,1494),plain_back:makeSurface('plain-back',1960,1494),cover_front:makeSurface('cover-front',2481,1612),cover_back:makeSurface('cover-back',2481,1612),papers_front:makeSurface('papers-front',1960,1494),papers_back:makeSurface('papers-back',1960,1494)};
   function makeSurface(name,width,height){const texture=new BABYLON.DynamicTexture(name,{width,height},scene,false,BABYLON.Texture.BILINEAR_SAMPLINGMODE,BABYLON.Engine.TEXTUREFORMAT_RGBA,false);texture.anisotropicFilteringLevel=4;texture.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE;texture.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;texture.uScale=1;texture.vScale=1;texture.uOffset=0;texture.vOffset=0;return{texture,ctx:texture.getContext(),width,height};}
@@ -572,8 +575,8 @@ window.emburnDraftStore = (() => {
   new ResizeObserver(requestRender).observe(editor);
   function findMaterial(name){return scene.materials.find(m=>m.name===name)}
   function assign(name,item){const material=findMaterial(name);if(!material)return false;if('albedoTexture'in material)material.albedoTexture=item.texture;if('baseTexture'in material)material.baseTexture=item.texture;if('albedoColor'in material)material.albedoColor=BABYLON.Color3.White();if('baseColor'in material)material.baseColor=BABYLON.Color3.White();if('twoSidedLighting'in material)material.twoSidedLighting=true;return true;}
-  async function load(which){if(model[which])return model[which];const file=which==='plain'?'assets/papers-front-back.glb':'assets/zestaw_2-bletka-przesunieta.glb';const result=await BABYLON.SceneLoader.ImportMeshAsync('', '', file, scene);const asset={meshes:result.meshes};asset.meshes.forEach(mesh=>{mesh.setEnabled(false);mesh.isVisible=false});model[which]=asset;if(which==='plain'){assign('side1',surface.plain_front);assign('side2',surface.plain_back)}else{assign('okladka_side1',surface.cover_front);assign('okladka_side2',surface.cover_back);assign('bletka_side1',surface.papers_front);assign('bletka_side2',surface.papers_back)}return asset;}
-  function fit(asset){const meshes=asset.meshes.filter(m=>m.getTotalVertices?.()>0);let min=new BABYLON.Vector3(Infinity,Infinity,Infinity),max=new BABYLON.Vector3(-Infinity,-Infinity,-Infinity);meshes.forEach(mesh=>{const box=mesh.getBoundingInfo().boundingBox;min=BABYLON.Vector3.Minimize(min,box.minimumWorld);max=BABYLON.Vector3.Maximize(max,box.maximumWorld)});const center=min.add(max).scale(.5),radius=Math.max(max.x-min.x,max.y-min.y,max.z-min.z,.01)*1.8;camera.setTarget(center);camera.radius=radius;}
+  async function load(which){if(model[which])return model[which];const file=which==='plain'?'assets/papers-front-back.glb':'assets/zestaw_2-bletka-przesunieta.glb';const result=await BABYLON.SceneLoader.ImportMeshAsync('', '', file, scene);const asset={meshes:result.meshes};asset.meshes.forEach(mesh=>{mesh.setEnabled(false);mesh.isVisible=false});model[which]=asset;result.meshes.forEach(mesh=>{const m=mesh.material;if(m&&'roughness'in m){m.roughness=Math.max(m.roughness??0,.85);if('metallic'in m)m.metallic=0;if('environmentIntensity'in m)m.environmentIntensity=1}});if(which==='plain'){assign('side1',surface.plain_front);assign('side2',surface.plain_back)}else{assign('okladka_side1',surface.cover_front);assign('okladka_side2',surface.cover_back);assign('bletka_side1',surface.papers_front);assign('bletka_side2',surface.papers_back)}return asset;}
+  function fit(asset){const meshes=asset.meshes.filter(m=>m.getTotalVertices?.()>0);let min=new BABYLON.Vector3(Infinity,Infinity,Infinity),max=new BABYLON.Vector3(-Infinity,-Infinity,-Infinity);meshes.forEach(mesh=>{const box=mesh.getBoundingInfo().boundingBox;min=BABYLON.Vector3.Minimize(min,box.minimumWorld);max=BABYLON.Vector3.Maximize(max,box.maximumWorld)});const center=min.add(max).scale(.5),radius=Math.max(max.x-min.x,max.y-min.y,max.z-min.z,.01)*1.8;camera.setTarget(center);camera.radius=radius;contactShadow(min,max);}
   async function show(which){try{status.textContent='Wczytywanie modelu 3D…';diagnostic.isVisible=true;engine.resize();scene.render();requestRender();const asset=await load(which);Object.entries(model).forEach(([key,value])=>value.meshes.forEach(mesh=>{const enabled=key===which;mesh.setEnabled(enabled);mesh.isVisible=enabled}));diagnostic.isVisible=false;fit(asset);engine.resize();scene.render();requestRender();status.textContent='Projekt roboczy';}catch(error){console.error('Babylon GLB:',error);status.textContent='Nie udało się wczytać modelu 3D — sprawdź konsolę'}}
   function img(src){if(!imageCache.has(src))imageCache.set(src,new Promise(resolve=>{const value=new Image();value.onload=()=>resolve(value);value.onerror=()=>resolve(null);value.src=src}));return imageCache.get(src)}
   const UV={cover_back:{x:.045,y:0,sx:1,sy:1},papers_front:{x:-.0112,y:-.0117,sx:1.001,sy:1.0015},papers_back:{x:.0114,y:-.0117,sx:1.001,sy:1.0015}};
@@ -613,6 +616,35 @@ window.emburnDraftStore = (() => {
   new MutationObserver(() => setTimeout(fitArtboard, 0)).observe(editor, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('click', () => setTimeout(fitArtboard, 0));
   fitArtboard();
+})();
+</script>
+<script>
+/* Numer wersji projektu — rośnie o 1 po każdej edycji (zmiana zawartości wywołana przez użytkownika) i jest pamiętany w przeglądarce. */
+(() => {
+  const api = window.emburnEditor, statusEl = document.querySelector('#saveStatus');
+  if (!api || !statusEl) return;
+  const KEY = 'emburn-bletki-version';
+  let version = Math.max(1, parseInt(localStorage.getItem(KEY) || '1', 10) || 1);
+  const group = document.createElement('div'); group.style.cssText = 'display:flex;align-items:center;gap:8px';
+  const badge = document.createElement('span'); badge.className = 'status'; badge.id = 'versionBadge'; badge.style.fontWeight = '700';
+  statusEl.before(group); group.append(badge, statusEl);
+  const show = (when) => { badge.textContent = 'Wersja ' + version; badge.title = 'Numer wersji projektu — zwiększa się po każdej edycji' + (when ? ' · ostatnia zmiana ' + when : ''); };
+  const snap = () => { try { return JSON.stringify([api.getState(), localStorage.getItem('emburn-bletki-backgrounds'), localStorage.getItem('emburn-filter-color')]); } catch (error) { return ''; } };
+  let last = snap(), activity = 0, skipUntil = 0, timer = 0;
+  /* Aktywność użytkownika odróżnia edycję od automatycznego wczytania zapisu. */
+  ['pointerdown', 'pointerup', 'input', 'change', 'click', 'keydown'].forEach(type => document.addEventListener(type, () => { activity = Date.now(); }, true));
+  /* Przełączenie produktu, strony lub widoku nie jest edycją projektu. */
+  document.addEventListener('click', event => { if (event.target.closest('[data-product],[data-side],[data-b-kind],[data-b-view]')) skipUntil = Date.now() + 600; }, true);
+  function check() {
+    const now = snap(); if (now === last) return; last = now;
+    if (Date.now() < skipUntil || Date.now() - activity > 2500) return;
+    version += 1; try { localStorage.setItem(KEY, String(version)); } catch (error) {}
+    show(new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+  }
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(check, 350); };
+  ['projectchange', 'click', 'input', 'change'].forEach(type => document.addEventListener(type, schedule));
+  window.emburnVersion = { get: () => version };
+  show();
 })();
 </script>
 </body></html>
