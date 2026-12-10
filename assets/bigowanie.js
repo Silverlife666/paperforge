@@ -19,6 +19,8 @@
   const PANEL_FILTRA = 2;                   // filtry są przyklejone do trzeciego panelu
   const ZAWIAS = { y: 0.0045, z: -0.0145 }; // zawias klapki w układzie bletki
   const KLAPKA_OTWARTA = 18, KLAPKA_ZAMKNIETA = 1;
+  // Model bletki bez filtra ma własny, pionowy języczek/klapkę.
+  const PLAIN_ZAWIAS = { y: 0.0047, z: -0.0012 };
 
   const SEG = PROFIL.slice(0, -1).map((a, i) => {
     const b = PROFIL[i + 1], dz = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dz, dy);
@@ -154,6 +156,32 @@
     return api;
   }
 
+  function createPlain(meshes) {
+    const czesci = meshes.filter(m => m.material && /^(side1|side2|edge)$/.test(m.material.name)).map(m => {
+      m.makeGeometryUnique();
+      const pos = Float32Array.from(m.getVerticesData("position"));
+      const nor = Float32Array.from(m.getVerticesData("normal"));
+      m.setVerticesData("position", Float32Array.from(pos), true);
+      m.setVerticesData("normal", Float32Array.from(nor), true);
+      return { m, pos, nor };
+    });
+    if (!czesci.length) throw new Error("Nie znaleziono siatki bletki bez filtra");
+    let sumaY = 0, sumaZ = 0, n = 0;
+    czesci.forEach(({ pos }) => { for (let k = 0; k < pos.length; k += 3) if (pos[k + 1] > .008) { sumaY += pos[k + 1]; sumaZ += pos[k + 2]; n++; } });
+    if (!n) throw new Error("Nie znaleziono klapki bletki bez filtra");
+    const teraz = Math.atan2(sumaY / n - PLAIN_ZAWIAS.y, sumaZ / n - PLAIN_ZAWIAS.z);
+    const ustaw = stopnie => czesci.forEach(({ m, pos: pos0, nor: nor0 }) => {
+      const d = stopnie * RAD - teraz, pos = Float32Array.from(pos0), nor = Float32Array.from(nor0);
+      for (let k = 0; k < pos.length; k += 3) if (pos0[k + 1] > .008) {
+        const [z, y] = rot(pos0[k + 2] - PLAIN_ZAWIAS.z, pos0[k + 1] - PLAIN_ZAWIAS.y, d);
+        pos[k + 2] = z + PLAIN_ZAWIAS.z; pos[k + 1] = y + PLAIN_ZAWIAS.y;
+        [nor[k + 2], nor[k + 1]] = rot(nor0[k + 2], nor0[k + 1], d);
+      }
+      m.updateVerticesData("position", pos); m.updateVerticesData("normal", nor); m.refreshBoundingInfo();
+    });
+    return { setOtwarcie(x) { ustaw(1 + Math.max(0, Math.min(1, x)) * (teraz / RAD - 1)); } };
+  }
+
   // najpierw otwiera się okładka, potem klapka (przy zamykaniu odwrotnie)
   function pozycja(x) {
     x = Math.min(1, Math.max(0, x));
@@ -164,7 +192,7 @@
     };
   }
 
-  const eksport = { create, pozycja, zegnijOkladke, przesunFiltry, obrocKlapke, katKlapki, OTWARTE, ZAMKNIETE };
+  const eksport = { create, createPlain, pozycja, zegnijOkladke, przesunFiltry, obrocKlapke, katKlapki, OTWARTE, ZAMKNIETE };
   if (typeof module !== "undefined" && module.exports) module.exports = eksport;
   else root.Bigowanie = eksport;
 })(typeof window !== "undefined" ? window : globalThis);
