@@ -426,14 +426,17 @@ window.emburnDraftStore = (() => {
     }
     return canvas;
   }
-  function cmykBytes(canvas) {
-    const rgba = canvas.getContext('2d').getImageData(0, 0, WIDTH, HEIGHT).data, output = new Uint8Array(WIDTH * HEIGHT * 4);
-    for (let source = 0, target = 0; source < rgba.length; source += 4, target += 4) {
-      const alpha = rgba[source + 3] / 255, r = (rgba[source] * alpha + 255 * (1 - alpha)) / 255, g = (rgba[source + 1] * alpha + 255 * (1 - alpha)) / 255, b = (rgba[source + 2] * alpha + 255 * (1 - alpha)) / 255;
-      const k = 1 - Math.max(r, g, b), denominator = 1 - k || 1;
-      output[target] = Math.round(255 * Math.max(0, (1 - r - k) / denominator)); output[target + 1] = Math.round(255 * Math.max(0, (1 - g - k) / denominator)); output[target + 2] = Math.round(255 * Math.max(0, (1 - b - k) / denominator)); output[target + 3] = Math.round(255 * k);
+  async function cmykBytes(canvas) {
+    const cms = await (await import('./assets/color-management.js')).colorManagement();
+    const rgba = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    const rgb = new Uint8Array(canvas.width * canvas.height * 3);
+    for (let s = 0, t = 0; s < rgba.length; s += 4, t += 3) {
+      const a = rgba[s + 3] / 255;
+      rgb[t] = Math.round(rgba[s] * a + 255 * (1 - a));
+      rgb[t + 1] = Math.round(rgba[s + 1] * a + 255 * (1 - a));
+      rgb[t + 2] = Math.round(rgba[s + 2] * a + 255 * (1 - a));
     }
-    return output;
+    return cms.toCmyk(rgb);
   }
   const bytes = value => new TextEncoder().encode(value);
   const join = chunks => { const size = chunks.reduce((sum, chunk) => sum + chunk.length, 0), result = new Uint8Array(size); let at = 0; chunks.forEach(chunk => { result.set(chunk, at); at += chunk.length; }); return result; };
@@ -445,21 +448,53 @@ window.emburnDraftStore = (() => {
     object(1, bytes('<< /Type /Catalog /Pages 2 0 R >>')); object(2, bytes('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
     object(3, bytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`));
     object(4, join([bytes('<< /Length ' + content.length + ' >>\nstream\n'), content, bytes('\nendstream')]));
-    object(5, join([bytes(`<< /Type /XObject /Subtype /Image /Width ${WIDTH} /Height ${HEIGHT} /ColorSpace /DeviceCMYK /BitsPerComponent 8${image.filter} /Length ${image.data.length} >>\nstream\n`), image.data, bytes('\nendstream')]));
-    const xref = position; let table = 'xref\n0 6\n0000000000 65535 f \n'; for (let index = 1; index <= 5; index++) table += String(offsets[index]).padStart(10, '0') + ' 00000 n \n'; chunks.push(bytes(table + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`));
+    const icc = (await (await import('./assets/color-management.js')).colorManagement()).icc;
+    object(5, join([bytes(`<< /Type /XObject /Subtype /Image /Width ${WIDTH} /Height ${HEIGHT} /ColorSpace [/ICCBased 6 0 R] /BitsPerComponent 8${image.filter} /Length ${image.data.length} >>\nstream\n`), image.data, bytes('\nendstream')]));
+    object(6, join([bytes(`<< /N 4 /Alternate /DeviceCMYK /Length ${icc.length} >>\nstream\n`), icc, bytes('\nendstream')]));
+    const xref = position; let table = 'xref\n0 7\n0000000000 65535 f \n'; for (let index = 1; index <= 6; index++) table += String(offsets[index]).padStart(10, '0') + ' 00000 n \n'; chunks.push(bytes(table + `trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`));
     return new Blob([join(chunks)], { type: 'application/pdf' });
   }
-  function buildTiff(cmyk) {
-    const count = 14, ifdSize = 2 + count * 12 + 4, bitsOffset = 8 + ifdSize, xResolutionOffset = bitsOffset + 8, yResolutionOffset = xResolutionOffset + 8, pixelsOffset = yResolutionOffset + 8, output = new Uint8Array(pixelsOffset + cmyk.length), view = new DataView(output.buffer); view.setUint16(0, 0x4949, false); view.setUint16(2, 42, true); view.setUint32(4, 8, true); view.setUint16(8, count, true);
-    const tags = [[256,4,1,WIDTH],[257,4,1,HEIGHT],[258,3,4,bitsOffset],[259,3,1,1],[262,3,1,5],[273,4,1,pixelsOffset],[277,3,1,4],[278,4,1,HEIGHT],[279,4,1,cmyk.length],[282,5,1,xResolutionOffset],[283,5,1,yResolutionOffset],[284,3,1,1],[296,3,1,2],[332,3,1,1]];
+  async function buildTiff(cmyk) {
+    const icc = (await (await import('./assets/color-management.js')).colorManagement()).icc;
+    const count = 15, ifdSize = 2 + count * 12 + 4, bitsOffset = 8 + ifdSize, xResolutionOffset = bitsOffset + 8, yResolutionOffset = xResolutionOffset + 8, iccOffset = yResolutionOffset + 8, pixelsOffset = iccOffset + icc.length, output = new Uint8Array(pixelsOffset + cmyk.length), view = new DataView(output.buffer); view.setUint16(0, 0x4949, false); view.setUint16(2, 42, true); view.setUint32(4, 8, true); view.setUint16(8, count, true);
+    const tags = [[256,4,1,WIDTH],[257,4,1,HEIGHT],[258,3,4,bitsOffset],[259,3,1,1],[262,3,1,5],[273,4,1,pixelsOffset],[277,3,1,4],[278,4,1,HEIGHT],[279,4,1,cmyk.length],[282,5,1,xResolutionOffset],[283,5,1,yResolutionOffset],[284,3,1,1],[296,3,1,2],[332,3,1,1],[34675,7,icc.length,iccOffset]];
     tags.forEach((tag, index) => { const offset = 10 + index * 12; view.setUint16(offset, tag[0], true); view.setUint16(offset + 2, tag[1], true); view.setUint32(offset + 4, tag[2], true); view.setUint32(offset + 8, tag[3], true); }); view.setUint32(10 + count * 12, 0, true); [8,8,8,8].forEach((value, index) => view.setUint16(bitsOffset + index * 2, value, true)); view.setUint32(xResolutionOffset, DPI, true); view.setUint32(xResolutionOffset + 4, 1, true); view.setUint32(yResolutionOffset, DPI, true); view.setUint32(yResolutionOffset + 4, 1, true); output.set(cmyk, pixelsOffset);
-    return new Blob([output], { type: 'image/tiff' });
+    output.set(icc, iccOffset); return new Blob([output], { type: 'image/tiff' });
   }
   function download(blob, filename) { const link=document.createElement('a'), url=URL.createObjectURL(blob); link.href=url; link.download=filename; link.style.display='none'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }
-  async function exportFile(type) { const button = type === 'pdf' ? exportPdf : exportTiff; button.disabled = true; const initial = button.textContent; button.textContent = 'Przygotowuję CMYK…'; try { const canvas = await renderProductionCanvas(), cmyk = cmykBytes(canvas); download(type === 'pdf' ? await buildPdf(cmyk) : buildTiff(cmyk), name() + '-CMYK.' + (type === 'pdf' ? 'pdf' : 'tif')); document.querySelector('#saveStatus').textContent = 'Pobrano plik ' + type.toUpperCase() + ' w CMYK'; } catch (error) { console.error(error); document.querySelector('#saveStatus').textContent = 'Nie udało się utworzyć pliku ' + type.toUpperCase(); } finally { button.disabled = false; button.textContent = initial; } }
+  async function exportFile(type) { const button = type === 'pdf' ? exportPdf : exportTiff; button.disabled = true; const initial = button.textContent; button.textContent = 'Przygotowuję CMYK…'; try { const canvas = await renderProductionCanvas(), cmyk = await cmykBytes(canvas); download(type === 'pdf' ? await buildPdf(cmyk) : await buildTiff(cmyk), name() + '-CMYK.' + (type === 'pdf' ? 'pdf' : 'tif')); document.querySelector('#saveStatus').textContent = 'Pobrano plik ' + type.toUpperCase() + ' w CMYK'; } catch (error) { console.error(error); document.querySelector('#saveStatus').textContent = 'Nie udało się utworzyć pliku ' + type.toUpperCase(); } finally { button.disabled = false; button.textContent = initial; } }
   window.emburnExports = { renderProductionCanvas, cmykBytes, buildPdf, buildTiff, name };
   exportSvg.onclick = async () => { try { const canvas=await renderProductionCanvas(), svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image width="'+canvas.width+'" height="'+canvas.height+'" href="'+canvas.toDataURL('image/png')+'"/></svg>'; download(new Blob([svg],{type:'image/svg+xml'}),name()+'.svg'); } catch(error) { console.error('Eksport SVG:',error);document.querySelector('#saveStatus').textContent='Nie udało się utworzyć SVG'; } };
   exportPdf.addEventListener('click', () => exportFile('pdf')); exportTiff.addEventListener('click', () => exportFile('tiff'));
+})();
+</script>
+<script>
+/* Ekranowy podgląd kolorów po separacji do ISO Coated v2 (ECI). */
+(() => {
+  const art = document.querySelector('#artboard'), editor = document.querySelector('#editor');
+  const panel = document.querySelector('.background-studio');
+  if (!art || !editor || !panel || !window.emburnExports) return;
+  const button = document.createElement('button'); button.type = 'button'; button.className = 'compact-button';
+  button.textContent = 'Podgląd druku CMYK: wyłączony'; button.setAttribute('aria-pressed', 'false'); panel.append(button);
+  let enabled = false, token = 0, timer;
+  function remove() { art.querySelector('.print-proof-overlay')?.remove(); }
+  async function update() {
+    const request = ++token;
+    if (!enabled || editor.classList.contains('view-3d')) { remove(); return; }
+    try {
+      const source = await window.emburnExports.renderProductionCanvas();
+      const cms = await (await import('./assets/color-management.js')).colorManagement();
+      cms.proofCanvas(source);
+      if (request !== token || !enabled || editor.classList.contains('view-3d')) return;
+      remove(); source.className = 'print-proof-overlay';
+      source.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none';
+      art.append(source);
+    } catch (error) { console.error('Podgląd druku:', error); enabled = false; remove(); button.textContent = 'Podgląd druku CMYK: niedostępny'; button.setAttribute('aria-pressed', 'false'); }
+  }
+  function schedule() { clearTimeout(timer); timer = setTimeout(update, 350); }
+  button.addEventListener('click', () => { enabled = !enabled; button.textContent = 'Podgląd druku CMYK: ' + (enabled ? 'włączony' : 'wyłączony'); button.setAttribute('aria-pressed', String(enabled)); update(); });
+  document.addEventListener('projectchange', schedule);
+  document.addEventListener('click', event => { if (event.target.closest('[data-product],[data-side],[data-b-kind],[data-b-view],.set3d-button')) schedule(); });
 })();
 </script>
 <script>
@@ -547,7 +582,7 @@ window.emburnDraftStore = (() => {
   function download(blob,name) { const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=name;link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000); }
   const panel = document.createElement('section'); panel.className='group utility-panel'; panel.innerHTML='<h3>Paczka produkcyjna</h3><button id="downloadPackage" class="compact-button primary-compact" type="button">Pobierz ZIP produkcyjny</button><p class="zip-note">PDF CMYK, TIFF CMYK 300 DPI, podgląd SVG i dane projektu.</p>';
   (document.querySelector('.background-studio') || document.querySelector('.upload').closest('.group')).before(panel);
-  panel.querySelector('#downloadPackage').onclick = async () => { const button=panel.querySelector('#downloadPackage'); button.disabled=true; button.textContent='Tworzę paczkę…'; try { const canvas=await exp.renderProductionCanvas(), cmyk=exp.cmykBytes(canvas), pdf=await exp.buildPdf(cmyk), tiff=exp.buildTiff(cmyk), preview='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image href="'+canvas.toDataURL('image/png')+'" width="'+canvas.width+'" height="'+canvas.height+'"/></svg>', base=exp.name(), files=[{name:base+'-CMYK.pdf',data:new Uint8Array(await pdf.arrayBuffer())},{name:base+'-CMYK.tif',data:new Uint8Array(await tiff.arrayBuffer())},{name:base+'-podglad.svg',data:textBytes(preview)},{name:base+'-projekt.json',data:textBytes(JSON.stringify({project:api.getState(),backgrounds:read(backgroundKey,{}),exportedAt:new Date().toISOString()},null,2))}]; download(zip(files),base+'-paczka-produkcyjna.zip'); document.querySelector('#saveStatus').textContent='Pobrano paczkę produkcyjną ZIP'; } catch(error) { console.error(error); document.querySelector('#saveStatus').textContent='Nie udało się utworzyć paczki ZIP'; } finally { button.disabled=false; button.textContent='Pobierz ZIP produkcyjny'; } };
+  panel.querySelector('#downloadPackage').onclick = async () => { const button=panel.querySelector('#downloadPackage'); button.disabled=true; button.textContent='Tworzę paczkę…'; try { const canvas=await exp.renderProductionCanvas(), cmyk=await exp.cmykBytes(canvas), pdf=await exp.buildPdf(cmyk), tiff=await exp.buildTiff(cmyk), preview='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image href="'+canvas.toDataURL('image/png')+'" width="'+canvas.width+'" height="'+canvas.height+'"/></svg>', base=exp.name(), files=[{name:base+'-CMYK.pdf',data:new Uint8Array(await pdf.arrayBuffer())},{name:base+'-CMYK.tif',data:new Uint8Array(await tiff.arrayBuffer())},{name:base+'-podglad.svg',data:textBytes(preview)},{name:base+'-projekt.json',data:textBytes(JSON.stringify({project:api.getState(),backgrounds:read(backgroundKey,{}),exportedAt:new Date().toISOString()},null,2))}]; download(zip(files),base+'-paczka-produkcyjna.zip'); document.querySelector('#saveStatus').textContent='Pobrano paczkę produkcyjną ZIP'; } catch(error) { console.error(error); document.querySelector('#saveStatus').textContent='Nie udało się utworzyć paczki ZIP'; } finally { button.disabled=false; button.textContent='Pobierz ZIP produkcyjny'; } };
 })();
 </script>
 <script>
@@ -645,7 +680,7 @@ window.emburnDraftStore = (() => {
   function spinPlain(){stopSpin();const start=camera.alpha,turn=Math.PI*2,t0=performance.now(),duration=1500;const step=now=>{const k=Math.min(1,(now-t0)/duration),ease=1-Math.pow(1-k,3);camera.alpha=start+turn*ease;scene.render();requestRender();spinFrame=k<1?requestAnimationFrame(step):0};spinFrame=requestAnimationFrame(step)}
   plainMotion.onclick=event=>{if(event.target.closest('[data-spin]'))spinPlain()};canvas.addEventListener('pointerdown',stopSpin);
   const foldToggle=foldPanel.querySelector('[data-fold-toggle]'),foldOpen=foldPanel.querySelector('[data-fold-open]'),foldFlap=foldPanel.querySelector('[data-fold-flap]');let foldAnim=0;
-  function foldApi(){return model.set?.fold||model.plain?.fold}
+  function foldApi(){return model[isSet()?'set':'plain']?.fold}
   function foldSet(x){foldX=Math.min(1,Math.max(0,x));const f=foldApi();if(!f)return;f.setOtwarcie(foldX);foldOpen.value=foldX;if(isSet())foldFlap.value=Bigowanie.pozycja(foldX).klapka;foldToggle.textContent=foldX>.5?'Zamknij':'Otwórz';scene.render();requestRender()}
   function foldStop(){if(foldAnim){cancelAnimationFrame(foldAnim);foldAnim=0}}
   function foldGo(target){foldStop();const from=foldX,span=Math.abs(target-from);if(!span)return;const ms=2200*span,t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;foldSet(from+(target-from)*e);foldAnim=k<1?requestAnimationFrame(step):0};foldAnim=requestAnimationFrame(step)}
@@ -680,32 +715,17 @@ window.emburnDraftStore = (() => {
 })();
 </script>
 <script>
-/* Numer wersji projektu — rośnie o 1 po każdej edycji (zmiana zawartości wywołana przez użytkownika) i jest pamiętany w przeglądarce. */
+/* Wersja pliku konfiguratora; zmieniana ręcznie przy wydaniu kolejnej wersji. */
 (() => {
-  const api = window.emburnEditor, statusEl = document.querySelector('#saveStatus');
-  if (!api || !statusEl) return;
-  const KEY = 'emburn-bletki-version';
-  let version = Math.max(1, parseInt(localStorage.getItem(KEY) || '1', 10) || 1);
+  const statusEl = document.querySelector('#saveStatus');
+  if (!statusEl) return;
+  const version = '1.2';
   const group = document.createElement('div'); group.style.cssText = 'display:flex;align-items:center;gap:8px';
   const badge = document.createElement('span'); badge.className = 'status'; badge.id = 'versionBadge'; badge.style.fontWeight = '700';
   statusEl.before(group); group.append(badge, statusEl);
-  const show = (when) => { badge.textContent = 'Wersja ' + version; badge.title = 'Numer wersji projektu — zwiększa się po każdej edycji' + (when ? ' · ostatnia zmiana ' + when : ''); };
-  const snap = () => { try { return JSON.stringify([api.getState(), localStorage.getItem('emburn-bletki-backgrounds'), localStorage.getItem('emburn-filter-color')]); } catch (error) { return ''; } };
-  let last = snap(), activity = 0, skipUntil = 0, timer = 0;
-  /* Aktywność użytkownika odróżnia edycję od automatycznego wczytania zapisu. */
-  ['pointerdown', 'pointerup', 'input', 'change', 'click', 'keydown'].forEach(type => document.addEventListener(type, () => { activity = Date.now(); }, true));
-  /* Przełączenie produktu, strony lub widoku nie jest edycją projektu. */
-  document.addEventListener('click', event => { if (event.target.closest('[data-product],[data-side],[data-b-kind],[data-b-view]')) skipUntil = Date.now() + 600; }, true);
-  function check() {
-    const now = snap(); if (now === last) return; last = now;
-    if (Date.now() < skipUntil || Date.now() - activity > 2500) return;
-    version += 1; try { localStorage.setItem(KEY, String(version)); } catch (error) {}
-    show(new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-  }
-  const schedule = () => { clearTimeout(timer); timer = setTimeout(check, 350); };
-  ['projectchange', 'click', 'input', 'change'].forEach(type => document.addEventListener(type, schedule));
+  badge.textContent = 'Wersja ' + version;
+  badge.title = 'Wersja konfiguratora';
   window.emburnVersion = { get: () => version };
-  show();
 })();
 </script>
 </body></html>
