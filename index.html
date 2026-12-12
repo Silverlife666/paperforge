@@ -196,7 +196,7 @@ window.emburnDraftStore = (() => {
     const button = event.target.closest('[data-fit]'); if (!button) return;
     const api = window.emburnEditor, state = api.getState(), place = placement();
     const item = (state[place.where.product]?.[place.where.side] || []).find(o => o.isProjectArtwork);
-    if (!item) { setStatus('Najpierw wstaw projekt'); return; }
+    if (!item) { setStatus('Najpierw wgraj projekt (PDF/PNG/JPG), potem użyj „Wypełnij obszar”'); return; }
     const picture = await loadPicture(item.src); if (!picture) return;
     Object.assign(item, await fitFrame(picture, place));
     api.setState(state); setStatus('Projekt wypełnia obszar wykrojnika');
@@ -435,6 +435,21 @@ window.emburnDraftStore = (() => {
     }
     return canvas;
   }
+  /* Eksport produkcyjny: przycięcie do spadu (pomarańczowa linia) = prostokąt otaczający maskę. */
+  async function renderExportCanvas() {
+    const full = await renderProductionCanvas(), place = here();
+    const cover = place.product === 'filters' && document.body.dataset.filterKind !== 'papers';
+    const mask = await image(cover ? 'assets/cover-mask.svg' : 'assets/bleed-mask.svg');
+    if (!mask) return full;
+    const probe = document.createElement('canvas'); probe.width = full.width; probe.height = full.height;
+    const pc = probe.getContext('2d', { willReadFrequently: true }); pc.drawImage(mask, 0, 0, full.width, full.height);
+    const d = pc.getImageData(0, 0, full.width, full.height).data; let x0 = full.width, y0 = full.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < full.height; y++) for (let x = 0; x < full.width; x++) if (d[(y * full.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < x0 || y1 < y0) return full;
+    const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(full, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    WIDTH = out.width; HEIGHT = out.height; return out;
+  }
   async function cmykBytes(canvas) {
     const cms = await (await import('./assets/color-management.js')).colorManagement();
     const rgba = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
@@ -471,9 +486,9 @@ window.emburnDraftStore = (() => {
     output.set(icc, iccOffset); return new Blob([output], { type: 'image/tiff' });
   }
   function download(blob, filename) { const link=document.createElement('a'), url=URL.createObjectURL(blob); link.href=url; link.download=filename; link.style.display='none'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }
-  async function exportFile(type) { const button = type === 'pdf' ? exportPdf : exportTiff; button.disabled = true; const initial = button.textContent; button.textContent = 'Przygotowuję CMYK…'; try { const canvas = await renderProductionCanvas(), cmyk = await cmykBytes(canvas); download(type === 'pdf' ? await buildPdf(cmyk) : await buildTiff(cmyk), name() + '-CMYK.' + (type === 'pdf' ? 'pdf' : 'tif')); document.querySelector('#saveStatus').textContent = 'Pobrano plik ' + type.toUpperCase() + ' w CMYK'; } catch (error) { console.error(error); document.querySelector('#saveStatus').textContent = 'Nie udało się utworzyć pliku ' + type.toUpperCase(); } finally { button.disabled = false; button.textContent = initial; } }
-  window.emburnExports = { renderProductionCanvas, cmykBytes, buildPdf, buildTiff, name };
-  exportSvg.onclick = async () => { try { const canvas=await renderProductionCanvas(), svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image width="'+canvas.width+'" height="'+canvas.height+'" href="'+canvas.toDataURL('image/png')+'"/></svg>'; download(new Blob([svg],{type:'image/svg+xml'}),name()+'.svg'); } catch(error) { console.error('Eksport SVG:',error);document.querySelector('#saveStatus').textContent='Nie udało się utworzyć SVG'; } };
+  async function exportFile(type) { const button = type === 'pdf' ? exportPdf : exportTiff; button.disabled = true; const initial = button.textContent; button.textContent = 'Przygotowuję CMYK…'; try { const canvas = await renderExportCanvas(), cmyk = await cmykBytes(canvas); download(type === 'pdf' ? await buildPdf(cmyk) : await buildTiff(cmyk), name() + '-CMYK.' + (type === 'pdf' ? 'pdf' : 'tif')); document.querySelector('#saveStatus').textContent = 'Pobrano plik ' + type.toUpperCase() + ' w CMYK'; } catch (error) { console.error(error); document.querySelector('#saveStatus').textContent = 'Nie udało się utworzyć pliku ' + type.toUpperCase(); } finally { button.disabled = false; button.textContent = initial; } }
+  window.emburnExports = { renderProductionCanvas, renderExportCanvas, cmykBytes, buildPdf, buildTiff, name };
+  exportSvg.onclick = async () => { try { const canvas=await renderExportCanvas(), svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image width="'+canvas.width+'" height="'+canvas.height+'" href="'+canvas.toDataURL('image/png')+'"/></svg>'; download(new Blob([svg],{type:'image/svg+xml'}),name()+'.svg'); } catch(error) { console.error('Eksport SVG:',error);document.querySelector('#saveStatus').textContent='Nie udało się utworzyć SVG'; } };
   exportPdf.addEventListener('click', () => exportFile('pdf')); exportTiff.addEventListener('click', () => exportFile('tiff'));
 })();
 </script>
@@ -591,7 +606,7 @@ window.emburnDraftStore = (() => {
   function download(blob,name) { const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=name;link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000); }
   const panel = document.createElement('section'); panel.className='group utility-panel'; panel.innerHTML='<h3>Paczka produkcyjna</h3><button id="downloadPackage" class="compact-button primary-compact" type="button">Pobierz ZIP produkcyjny</button><p class="zip-note">PDF CMYK, TIFF CMYK 300 DPI, podgląd SVG i dane projektu.</p>';
   (document.querySelector('.background-studio') || document.querySelector('.upload').closest('.group')).before(panel);
-  panel.querySelector('#downloadPackage').onclick = async () => { const button=panel.querySelector('#downloadPackage'); button.disabled=true; button.textContent='Tworzę paczkę…'; try { const canvas=await exp.renderProductionCanvas(), cmyk=await exp.cmykBytes(canvas), pdf=await exp.buildPdf(cmyk), tiff=await exp.buildTiff(cmyk), preview='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image href="'+canvas.toDataURL('image/png')+'" width="'+canvas.width+'" height="'+canvas.height+'"/></svg>', base=exp.name(), files=[{name:base+'-CMYK.pdf',data:new Uint8Array(await pdf.arrayBuffer())},{name:base+'-CMYK.tif',data:new Uint8Array(await tiff.arrayBuffer())},{name:base+'-podglad.svg',data:textBytes(preview)},{name:base+'-projekt.json',data:textBytes(JSON.stringify({project:api.getState(),backgrounds:read(backgroundKey,{}),exportedAt:new Date().toISOString()},null,2))}]; download(zip(files),base+'-paczka-produkcyjna.zip'); document.querySelector('#saveStatus').textContent='Pobrano paczkę produkcyjną ZIP'; } catch(error) { console.error(error); document.querySelector('#saveStatus').textContent='Nie udało się utworzyć paczki ZIP'; } finally { button.disabled=false; button.textContent='Pobierz ZIP produkcyjny'; } };
+  panel.querySelector('#downloadPackage').onclick = async () => { const button=panel.querySelector('#downloadPackage'); button.disabled=true; button.textContent='Tworzę paczkę…'; try { const canvas=await exp.renderExportCanvas(), cmyk=await exp.cmykBytes(canvas), pdf=await exp.buildPdf(cmyk), tiff=await exp.buildTiff(cmyk), preview='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image href="'+canvas.toDataURL('image/png')+'" width="'+canvas.width+'" height="'+canvas.height+'"/></svg>', base=exp.name(), files=[{name:base+'-CMYK.pdf',data:new Uint8Array(await pdf.arrayBuffer())},{name:base+'-CMYK.tif',data:new Uint8Array(await tiff.arrayBuffer())},{name:base+'-podglad.svg',data:textBytes(preview)},{name:base+'-projekt.json',data:textBytes(JSON.stringify({project:api.getState(),backgrounds:read(backgroundKey,{}),exportedAt:new Date().toISOString()},null,2))}]; download(zip(files),base+'-paczka-produkcyjna.zip'); document.querySelector('#saveStatus').textContent='Pobrano paczkę produkcyjną ZIP'; } catch(error) { console.error(error); document.querySelector('#saveStatus').textContent='Nie udało się utworzyć paczki ZIP'; } finally { button.disabled=false; button.textContent='Pobierz ZIP produkcyjny'; } };
 })();
 </script>
 <script>
