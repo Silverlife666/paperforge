@@ -109,13 +109,13 @@ window.emburnDraftStore = (() => {
   const uploadGroup = document.querySelector('.upload').closest('.group');
   uploadGroup.querySelector('h3').textContent = 'Wstaw swój projekt';
   const projectUpload = document.createElement('label'); projectUpload.className = 'upload';
-  projectUpload.innerHTML = 'Wybierz projekt PNG, JPG lub WEBP<input id="projectArtwork" type="file" accept="image/png,image/jpeg,image/webp" hidden><small>Projekt zostanie dopasowany do obszaru wykrojnika.</small>';
+  projectUpload.innerHTML = 'Wybierz projekt PDF, PNG, JPG lub WEBP<input id="projectArtwork" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" hidden><small>Projekt zostanie dopasowany do obszaru wykrojnika.</small>';
   uploadGroup.querySelector('.upload').hidden = true; uploadGroup.append(projectUpload);
   const logoButton = document.querySelector('#addLogo');
   logoButton.onclick = () => document.querySelector('#file').click();
-  projectUpload.querySelector('small').textContent = 'Projekt zostanie dopasowany do obszaru wykrojnika z zachowaniem proporcji.';
+  projectUpload.querySelector('small').textContent = 'Projekt wypełni obszar wykrojnika, nadmiar zostanie przycięty.';
   const fitRow = document.createElement('div'); fitRow.className = 'utility-row'; fitRow.style.marginTop = '8px';
-  fitRow.innerHTML = '<button type="button" class="compact-button" data-fit="artboard" title="Obraz w proporcjach arkusza: położony 1:1 na całym arkuszu">Cały arkusz</button><button type="button" class="compact-button" data-fit="shape" title="Dopasowuje kształt grafiki (bez białych marginesów) do wykrojnika">Wg kształtu</button><button type="button" class="compact-button" data-fit="contain" title="Cały projekt widoczny, bez przycinania">Dopasuj całość</button><button type="button" class="compact-button" data-fit="cover" title="Wypełnia cały obszar, nadmiar zostanie przycięty">Wypełnij obszar</button>';
+  fitRow.innerHTML = '<button type="button" class="compact-button" data-fit="cover" title="Wypełnia cały obszar wykrojnika, nadmiar zostanie przycięty">Wypełnij obszar</button>';
   uploadGroup.append(fitRow);
   const setStatus = text => { document.querySelector('#saveStatus').textContent = text; };
   const loadPicture = src => new Promise(resolve => { const item = new Image(); item.onload = () => resolve(item); item.onerror = () => resolve(null); item.src = src; });
@@ -140,48 +140,57 @@ window.emburnDraftStore = (() => {
     const where = window.emburnEditor.getContext(), cover = where.product === 'filters' && document.body.dataset.filterKind !== 'papers';
     return { where, W: cover ? 2481 : 1960, H: cover ? 1612 : 1494, maskSrc: cover ? 'assets/cover-mask.svg' : 'assets/bleed-mask.svg' };
   }
-  /* Prostokąt faktycznej grafiki w obrazie (bez przezroczystych i białych marginesów), jako ułamki obrazu. */
-  function contentBox(picture) {
-    const full = { fx: 0, fy: 0, fw: 1, fh: 1 };
-    try {
-      const k = Math.min(1, 600 / Math.max(picture.naturalWidth, picture.naturalHeight)), cw = Math.max(1, Math.round(picture.naturalWidth * k)), ch = Math.max(1, Math.round(picture.naturalHeight * k));
-      const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(picture, 0, 0, cw, ch);
-      const d = g.getImageData(0, 0, cw, ch).data; let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
-      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = (y * cw + x) * 4; if (d[i + 3] > 8 && !(d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
-      if (x1 < x0 || y1 < y0) return full;
-      return { fx: x0 / cw, fy: y0 / ch, fw: (x1 - x0 + 1) / cw, fh: (y1 - y0 + 1) / ch };
-    } catch (error) { return full; }
-  }
-  const hasMargins = cb => cb.fw < 0.97 || cb.fh < 0.97;
-  /* Obraz o proporcjach arkusza (eksport całego artboardu) kładziemy 1:1; inaczej wg kształtu lub w całości. */
-  const defaultMode = (picture, place) => Math.abs((picture.naturalWidth / picture.naturalHeight) / (place.W / place.H) - 1) < 0.015 ? 'artboard' : (hasMargins(contentBox(picture)) ? 'shape' : 'contain');
-  async function fitFrame(picture, mode, place) {
+  /* Jedyny tryb: wypełnij obszar wykrojnika (cover) - ten sam dla awersu i rewersu. */
+  async function fitFrame(picture, place) {
     const box = await maskBox(place.maskSrc, place.W, place.H), iw = picture.naturalWidth, ih = picture.naturalHeight;
-    let w, h, x, y;
-    if (mode === 'artboard') { return { x: 0, y: 0, w: 100, h: 100, scale: 100, rotate: 0 }; }
-    if (mode === 'shape') {
-      const cb = contentBox(picture), cwPx = cb.fw * iw, chPx = cb.fh * ih, s = Math.min(box.w / cwPx, box.h / chPx);
-      w = iw * s; h = ih * s;
-      x = box.x + box.w / 2 - (cb.fx + cb.fw / 2) * w; y = box.y + box.h / 2 - (cb.fy + cb.fh / 2) * h;
-    } else {
-      const ar = iw / ih, boxAr = box.w / box.h, fitWidth = mode === 'cover' ? ar < boxAr : ar > boxAr;
-      if (fitWidth) { w = box.w; h = w / ar; } else { h = box.h; w = h * ar; }
-      x = box.x + box.w / 2 - w / 2; y = box.y + box.h / 2 - h / 2;
-    }
+    const ar = iw / ih, boxAr = box.w / box.h; let w, h;
+    if (ar < boxAr) { w = box.w; h = w / ar; } else { h = box.h; w = h * ar; }
+    const x = box.x + box.w / 2 - w / 2, y = box.y + box.h / 2 - h / 2;
     return { x: x / place.W * 100, y: y / place.H * 100, w: w / place.W * 100, h: h / place.H * 100, scale: 100, rotate: 0 };
   }
-  projectUpload.querySelector('input').addEventListener('change', event => {
-    const file = event.target.files?.[0]; if (!file) return;
-    const reader = new FileReader(); reader.onload = async () => {
-      const picture = await loadPicture(reader.result);
+  /* PDF: pierwsza strona renderowana do PNG (pdf.js, najpierw lokalnie, potem CDN). */
+  const PDFJS_SOURCES = [
+    { lib: './assets/vendor/pdfjs/pdf.min.js', worker: './assets/vendor/pdfjs/pdf.worker.min.js' },
+    { lib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js' }
+  ];
+  let pdfjsPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsPromise) return pdfjsPromise;
+    pdfjsPromise = (async () => {
+      for (const source of PDFJS_SOURCES) {
+        const ok = await new Promise(resolve => { const tag = document.createElement('script'); tag.src = source.lib; tag.onload = () => resolve(true); tag.onerror = () => { tag.remove(); resolve(false); }; document.head.append(tag); });
+        if (ok && window.pdfjsLib) { window.pdfjsLib.GlobalWorkerOptions.workerSrc = source.worker; return window.pdfjsLib; }
+      }
+      pdfjsPromise = null; throw new Error('Nie udało się wczytać biblioteki PDF');
+    })();
+    return pdfjsPromise;
+  }
+  async function pdfToDataUrl(file) {
+    const pdfjs = await loadPdfJs();
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const page = await pdf.getPage(1), base = page.getViewport({ scale: 1 });
+    const scale = Math.min(3000 / base.width, 3000 / base.height), viewport = page.getViewport({ scale });
+    const canvas = document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport, background: 'rgba(0,0,0,0)' }).promise;
+    return canvas.toDataURL('image/png');
+  }
+  const readAsDataUrl = file => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+  projectUpload.querySelector('input').addEventListener('change', async event => {
+    const input = event.target, file = input.files?.[0]; if (!file) return;
+    input.value = '';
+    try {
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      if (isPdf) setStatus('Wczytuję PDF…');
+      const src = isPdf ? await pdfToDataUrl(file) : await readAsDataUrl(file);
+      const picture = await loadPicture(src);
       if (!picture || !picture.naturalWidth || !picture.naturalHeight) { setStatus('Nie można odczytać obrazu projektu'); return; }
-      const place = placement(), frame = await fitFrame(picture, defaultMode(picture, place), place);
+      const place = placement(), frame = await fitFrame(picture, place);
       const api = window.emburnEditor, state = api.getState(), list = state[place.where.product][place.where.side];
       const existingIdx = list.findIndex(item => item.isProjectArtwork); if (existingIdx !== -1) list.splice(existingIdx, 1);
-      list.unshift({ id: 'projekt-' + Date.now(), type: 'logo', isProjectArtwork: true, src: reader.result, ...frame, color: '#18243d', name: 'Projekt wykrojnika' });
+      list.unshift({ id: 'projekt-' + Date.now(), type: 'logo', isProjectArtwork: true, src, ...frame, color: '#18243d', name: 'Projekt wykrojnika' });
       api.setState(state); setStatus('Dopasowano projekt do wykrojnika');
-    };
-    reader.readAsDataURL(file); event.target.value = '';
+    } catch (error) { console.error('Wczytanie projektu:', error); setStatus('Nie udało się wczytać pliku projektu'); }
   });
   fitRow.addEventListener('click', async event => {
     const button = event.target.closest('[data-fit]'); if (!button) return;
@@ -189,8 +198,8 @@ window.emburnDraftStore = (() => {
     const item = (state[place.where.product]?.[place.where.side] || []).find(o => o.isProjectArtwork);
     if (!item) { setStatus('Najpierw wstaw projekt'); return; }
     const picture = await loadPicture(item.src); if (!picture) return;
-    Object.assign(item, await fitFrame(picture, button.dataset.fit, place));
-    api.setState(state); setStatus({artboard:'Projekt położony 1:1 na arkuszu',cover:'Projekt wypełnia obszar wykrojnika',shape:'Kształt projektu dopasowany do wykrojnika',contain:'Projekt dopasowany w całości'}[button.dataset.fit]);
+    Object.assign(item, await fitFrame(picture, place));
+    api.setState(state); setStatus('Projekt wypełnia obszar wykrojnika');
   });
   const backgroundPanel = document.createElement('section');
   backgroundPanel.className = 'group background-studio';
@@ -489,10 +498,10 @@ window.emburnDraftStore = (() => {
       remove(); source.className = 'print-proof-overlay';
       source.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none';
       art.append(source);
-    } catch (error) { console.error('Podgląd druku:', error); enabled = false; remove(); button.textContent = 'Podgląd druku CMYK: niedostępny'; button.setAttribute('aria-pressed', 'false'); }
+    } catch (error) { console.error('Podgląd druku:', error); enabled = false; window.paperForgeProofEnabled = false; document.dispatchEvent(new Event('paperforge-proof-change')); remove(); button.textContent = 'Podgląd druku CMYK: niedostępny'; button.setAttribute('aria-pressed', 'false'); }
   }
   function schedule() { clearTimeout(timer); timer = setTimeout(update, 350); }
-  button.addEventListener('click', () => { enabled = !enabled; button.textContent = 'Podgląd druku CMYK: ' + (enabled ? 'włączony' : 'wyłączony'); button.setAttribute('aria-pressed', String(enabled)); update(); });
+  button.addEventListener('click', () => { enabled = !enabled; window.paperForgeProofEnabled = enabled; button.textContent = 'Podgląd druku CMYK: ' + (enabled ? 'włączony' : 'wyłączony'); button.setAttribute('aria-pressed', String(enabled)); document.dispatchEvent(new Event('paperforge-proof-change')); update(); });
   document.addEventListener('projectchange', schedule);
   document.addEventListener('click', event => { if (event.target.closest('[data-product],[data-side],[data-b-kind],[data-b-view],.set3d-button')) schedule(); });
 })();
@@ -662,14 +671,15 @@ window.emburnDraftStore = (() => {
   async function show(which){try{status.textContent='Wczytywanie modelu 3D…';engine.resize();scene.render();requestRender();const asset=await load(which);Object.entries(model).forEach(([key,value])=>setAssetEnabled(value,key===which));fit(asset);scene.render();requestRender();status.textContent='Projekt roboczy';}catch(error){requestRender();console.error('Babylon GLB:',error);status.textContent='Nie udało się wczytać modelu 3D — sprawdź konsolę'}}
   function img(src){if(!imageCache.has(src))imageCache.set(src,new Promise(resolve=>{const value=new Image();value.onload=()=>resolve(value);value.onerror=()=>resolve(null);value.src=src}));return imageCache.get(src)}
   const UV={cover_back:{x:.045,y:0,sx:1,sy:1},papers_front:{x:-.0112,y:-.0117,sx:1.001,sy:1.0015},papers_back:{x:.0114,y:-.0117,sx:1.001,sy:1.0015}};
-  async function paint(item,objects,background,t={x:0,y:0,sx:1,sy:1},maskSrc='assets/bleed-mask.svg'){const{ctx,width,height,texture}=item;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle=background||'#fff';ctx.fillRect(0,0,width,height);ctx.setTransform(t.sx,0,0,t.sy,t.x*width,t.y*height);const mask=await img(maskSrc);for(const object of objects||[]){const x=object.x/100*width,y=object.y/100*height,w=object.w/100*width,h=object.h/100*height;if(object.isProjectArtwork&&object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const artLayer=document.createElement('canvas');artLayer.width=width;artLayer.height=height;const artCtx=artLayer.getContext('2d');artCtx.translate(x+w/2,y+h/2);artCtx.rotate((object.rotate||0)*Math.PI/180);artCtx.scale((object.scale||100)/100,(object.scale||100)/100);artCtx.drawImage(logo,-w/2,-h/2,w,h);if(mask){artCtx.setTransform(1,0,0,1,0,0);artCtx.globalCompositeOperation='destination-in';artCtx.drawImage(mask,0,0,width,height);}ctx.drawImage(artLayer,0,0);}continue;}ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate((object.rotate||0)*Math.PI/180);ctx.scale((object.scale||100)/100,(object.scale||100)/100);if(object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const factor=Math.min(w/logo.width,h/logo.height);ctx.drawImage(logo,-logo.width*factor/2,-logo.height*factor/2,logo.width*factor,logo.height*factor)}}else window.paperForgeText(ctx,object,width,w,h);ctx.restore()}texture.update(false)}
+  async function paint(item,objects,background,t={x:0,y:0,sx:1,sy:1},maskSrc='assets/bleed-mask.svg'){const{ctx,width,height,texture}=item;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle=background||'#fff';ctx.fillRect(0,0,width,height);ctx.setTransform(t.sx,0,0,t.sy,t.x*width,t.y*height);const mask=await img(maskSrc);for(const object of objects||[]){const x=object.x/100*width,y=object.y/100*height,w=object.w/100*width,h=object.h/100*height;if(object.isProjectArtwork&&object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const artLayer=document.createElement('canvas');artLayer.width=width;artLayer.height=height;const artCtx=artLayer.getContext('2d');artCtx.translate(x+w/2,y+h/2);artCtx.rotate((object.rotate||0)*Math.PI/180);artCtx.scale((object.scale||100)/100,(object.scale||100)/100);artCtx.drawImage(logo,-w/2,-h/2,w,h);if(mask){artCtx.setTransform(1,0,0,1,0,0);artCtx.globalCompositeOperation='destination-in';artCtx.drawImage(mask,0,0,width,height);}ctx.drawImage(artLayer,0,0);}continue;}ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate((object.rotate||0)*Math.PI/180);ctx.scale((object.scale||100)/100,(object.scale||100)/100);if(object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const factor=Math.min(w/logo.width,h/logo.height);ctx.drawImage(logo,-logo.width*factor/2,-logo.height*factor/2,logo.width*factor,logo.height*factor)}}else window.paperForgeText(ctx,object,width,w,h);ctx.restore()}if(window.paperForgeProofEnabled){const cms=await (await import('./assets/color-management.js')).colorManagement();cms.proofCanvas(ctx.canvas)}texture.update(false)}
   function paintCalibration(item,label,color){const{ctx,width,height,texture}=item;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle=color;ctx.fillRect(0,0,width,height);ctx.strokeStyle='#111';ctx.lineWidth=Math.max(2,width/800);for(let i=0;i<=8;i++){const x=i/8*width,y=i/8*height;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke()}ctx.fillStyle='#111';ctx.font='900 '+Math.round(width*.07)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,width/2,height/2);ctx.font='700 '+Math.round(width*.025)+'px Arial';ctx.fillText('GÓRA ↑',width/2,height*.10);ctx.fillText('LEWO ←',width*.12,height/2);ctx.fillText('PRAWO →',width*.88,height/2);ctx.fillStyle='#fff';ctx.fillText('0,0',width*.04,height*.04);ctx.fillText('1,1',width*.96,height*.96);texture.update(false)}
   function readDesigns(){if(designs)return clone(designs);return read(designKey,{})}function writeDesigns(next){designs=clone(next);window.emburnDraftStore.save(designKey,next)}function bufferKey(nextKind=kind,nextSide=side()){return nextKind+'_'+nextSide}function ensure(){const state=api.getState(),saved=readDesigns();saved.cover_front??=clone(state.filters?.front||[]);saved.cover_back??=clone(state.filters?.back||[]);saved.papers_front??=clone(state.plain?.front||[]);saved.papers_back??=clone(state.plain?.back||[]);writeDesigns(saved);return saved}function saveBuffer(){if(!isSet()||applying||!activeBuffer)return;const saved=ensure(),state=api.getState(),activeSide=activeBuffer.endsWith('_back')?'back':'front';saved[activeBuffer]=clone(state.filters?.[activeSide]||[]);writeDesigns(saved)}function loadBuffer(){if(!isSet())return;const key=bufferKey(),targetSide=side(),saved=ensure(),state=api.getState();state.filters||={};state.filters[targetSide]=clone(saved[key]||[]);applying=true;api.setState(state);applying=false;activeBuffer=key}
   window.emburnFilterDesigns={get:()=>{saveBuffer();return readDesigns()},set:value=>{writeDesigns(value);loadBuffer();schedule(true)},getColor:()=>filterColor,setColor:setColor};
   Promise.all([window.emburnDraftStore.get('emburn-bletki-v2'),window.emburnDraftStore.get(designKey)]).then(([savedProject,savedDesigns])=>{if(savedDesigns)designs=clone(savedDesigns);if(savedProject?.plain?.front&&savedProject?.filters){applying=true;api.setState(savedProject);applying=false}if(isSet())loadBuffer();schedule(true)}).catch(()=>{});
   function filterMaterials(){return['filtry_side1','filtry_side2','filtry_edge'].map(findMaterial).filter(Boolean)}function filterEdgeColor(hex){const rgb=hex.match(/[a-f\d]{2}/gi).map(value=>Math.round(parseInt(value,16)*.72).toString(16).padStart(2,'0'));return'#'+rgb.join('')}function setColor(value){filterColor=colors.includes(String(value).toLowerCase())?String(value).toLowerCase():'#ffffff';localStorage.setItem(colorKey,filterColor);panel.querySelectorAll('[data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter===filterColor));filterMaterials().forEach(material=>{const color=material.name==='filtry_edge'?filterEdgeColor(filterColor):filterColor;if('albedoColor'in material)material.albedoColor=BABYLON.Color3.FromHexString(color);if('baseColor'in material)material.baseColor=BABYLON.Color3.FromHexString(color);if('roughness'in material)material.roughness=.82;if('metallic'in material)material.metallic=0});Object.values(model).forEach(asset=>asset.grooves?.forEach(groove=>groove.color=BABYLON.Color3.FromHexString(filterEdgeColor(filterColor))));requestRender()}
   async function sync(){const state=api.getState(),background=read(backgroundKey,{});if(calibration&&isSet()){paintCalibration(surface.cover_front,'OKŁADKA · AWERS','#63b8e9');paintCalibration(surface.cover_back,'OKŁADKA · REWERS','#f39a9a');paintCalibration(surface.papers_front,'BLETKA · AWERS','#8cdb77');paintCalibration(surface.papers_back,'BLETKA · REWERS','#f4d36a');setColor(filterColor)}else if(isSet()){const saved=ensure();await Promise.all([paint(surface.cover_front,saved.cover_front,background.filters?.front||'#fff',{x:0,y:0,sx:1,sy:1},'assets/cover-mask.svg'),paint(surface.cover_back,saved.cover_back,background.filters?.back||'#fff',UV.cover_back,'assets/cover-mask.svg'),paint(surface.papers_front,saved.papers_front,background.filters_papers?.front||'#fff',UV.papers_front,'assets/bleed-mask.svg'),paint(surface.papers_back,saved.papers_back,background.filters_papers?.back||'#fff',UV.papers_back,'assets/bleed-mask.svg')]);setColor(filterColor)}else await Promise.all([paint(surface.plain_front,state.plain?.front||[],background.plain?.front||'#fff',UV.papers_front,'assets/bleed-mask.svg'),paint(surface.plain_back,state.plain?.back||[],background.plain?.back||'#fff',UV.papers_back,'assets/bleed-mask.svg')]);requestRender()}
-  function schedule(now=false){clearTimeout(timer);timer=setTimeout(async()=>{queued=true;if(running)return;running=true;while(queued){queued=false;await sync()}running=false},now?0:200)}
+  function schedule(now=false){clearTimeout(timer);timer=setTimeout(async()=>{queued=true;if(running)return;running=true;try{while(queued){queued=false;await sync()}}catch(error){console.error('Aktualizacja podglądu 3D:',error);status.textContent='Nie udało się przeliczyć podglądu 3D'}finally{running=false}},now?0:200)}
+  document.addEventListener('paperforge-proof-change',()=>schedule(true));
   function update2d(){const art=$('#artboard'),note=$('.canvas-note'),cover=isSet()&&kind==='cover';art.style.aspectRatio=cover?'2481 / 1612':'1960 / 1494';art.style.setProperty('--mask',cover?"url('assets/cover-mask.svg')":"url('assets/bleed-mask.svg')");art.style.setProperty('--dieline',cover?"url('assets/cover-dieline.svg')":"url('assets/dieline-"+(side()==='front'?'awers':'rewers')+".svg')");note.textContent=cover?'Wykrojnik okładki — awers i rewers są projektowane oddzielnie.':'Wykrojnik '+(side()==='front'?'awersu':'rewersu')+' — linie są tylko pomocą w projekcie 2D.'}
   const snapshot=document.createElement('button');snapshot.type='button';snapshot.className='snapshot-3d';snapshot.textContent='📷 Pobierz podgląd';snapshot.hidden=true;editor.append(snapshot);snapshot.onclick=()=>canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='paperforge-podglad-3d.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000)},'image/png');
   const foldPanel=document.createElement('div');foldPanel.className='fold-panel';foldPanel.innerHTML='<button type="button" data-fold-toggle>Zamknij</button><label>Otwarcie <input type="range" min="0" max="1" step="0.005" value="1" data-fold-open></label><label>Klapka bletki <input type="range" min="1" max="18" step="0.5" value="18" data-fold-flap></label>';editor.append(foldPanel);
@@ -683,7 +693,7 @@ window.emburnDraftStore = (() => {
   function foldApi(){return model[isSet()?'set':'plain']?.fold}
   function foldSet(x){foldX=Math.min(1,Math.max(0,x));const f=foldApi();if(!f)return;f.setOtwarcie(foldX);foldOpen.value=foldX;if(isSet())foldFlap.value=Bigowanie.pozycja(foldX).klapka;foldToggle.textContent=foldX>.5?'Zamknij':'Otwórz';scene.render();requestRender()}
   function foldStop(){if(foldAnim){cancelAnimationFrame(foldAnim);foldAnim=0}}
-  function foldGo(target){foldStop();const from=foldX,span=Math.abs(target-from);if(!span)return;const ms=2200*span,t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;foldSet(from+(target-from)*e);foldAnim=k<1?requestAnimationFrame(step):0};foldAnim=requestAnimationFrame(step)}
+  function foldGo(target){foldStop();const from=foldX,span=Math.abs(target-from);if(!span)return;const ms=(isSet()?2600:2200)*span,t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=isSet()?k:(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);foldSet(from+(target-from)*e);foldAnim=k<1?requestAnimationFrame(step):0};foldAnim=requestAnimationFrame(step)}
   foldToggle.onclick=()=>foldGo(foldX>.5?0:1);foldOpen.oninput=()=>{foldStop();foldSet(+foldOpen.value)};foldFlap.oninput=()=>{foldStop();const f=foldApi();if(!f||!isSet())return;f.setKlapka(+foldFlap.value);scene.render();requestRender()};
   window.emburnFold={set:foldSet,go:foldGo,get:()=>foldX};
   async function setView(next){visible=next;editor.classList.toggle('view-set',next==='set');editor.classList.toggle('view-plain',next==='3d'&&!isSet());canvas.hidden=next==='2d';editor.classList.toggle('view-3d',next!=='2d');view.querySelectorAll('[data-b-view]').forEach(button=>button.classList.toggle('active',button.dataset.bView===next));setButton.classList.toggle('active',next==='set');snapshot.hidden=next==='2d';if(next==='2d'){stopSpin();update2d();return}await show(next==='set'?'set':'plain');schedule(true)}
