@@ -140,12 +140,44 @@ window.emburnDraftStore = (() => {
     const where = window.emburnEditor.getContext(), cover = where.product === 'filters' && document.body.dataset.filterKind !== 'papers';
     return { where, W: cover ? 2481 : 1960, H: cover ? 1612 : 1494, maskSrc: cover ? 'assets/cover-mask.svg' : 'assets/bleed-mask.svg' };
   }
-  /* Jedyny tryb: wypełnij obszar wykrojnika (cover) - ten sam dla awersu i rewersu. */
-  async function fitFrame(picture, place) {
-    const box = await maskBox(place.maskSrc, place.W, place.H), iw = picture.naturalWidth, ih = picture.naturalHeight;
-    const ar = iw / ih, boxAr = box.w / box.h; let w, h;
-    if (ar < boxAr) { w = box.w; h = w / ar; } else { h = box.h; w = h * ar; }
-    const x = box.x + box.w / 2 - w / 2, y = box.y + box.h / 2 - h / 2;
+  /* Linia cięcia (czerwona) wykrojnika okładki jako prostokąt w pikselach arkusza; służy do wyrównania PDF. */
+  const cutBoxCache = new Map();
+  async function cutBox(src, W, H) {
+    const key = src + '|' + W + 'x' + H; if (cutBoxCache.has(key)) return cutBoxCache.get(key);
+    let box = null; const art = await loadPicture(src);
+    if (art) {
+      try {
+        const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(art, 0, 0, W, H);
+        box = redBox(g.getImageData(0, 0, W, H).data, W, H);
+        if (box) box = { x: box.x0, y: box.y0, w: box.x1 - box.x0, h: box.y1 - box.y0 };
+      } catch (error) { console.warn('Nie udało się odczytać linii cięcia:', error); }
+    }
+    cutBoxCache.set(key, box); return box;
+  }
+  function redBox(d, W, H) {
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] > 120 && d[i] > 170 && d[i + 1] < 110 && d[i + 2] < 110) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    return x1 < x0 ? null : { x0, y0, x1: x1 + 1, y1: y1 + 1 };
+  }
+  /* Okładka z PDF: skala 1 pt PDF = 1 pt wykrojnika, wyrównana po czerwonej linii cięcia (spad w PDF może być inny niż w masce).
+     Pozostałe pliki (PNG/JPG/WEBP) oraz bletka: wypełnij obszar wykrojnika (cover). */
+  async function fitFrame(picture, place, meta) {
+    const iw = picture.naturalWidth, ih = picture.naturalHeight, box = await maskBox(place.maskSrc, place.W, place.H);
+    let w, h, x, y;
+    if (meta && meta.wpt && place.maskSrc === 'assets/cover-mask.svg') {
+      const pxPerPt = place.W / 595.28, cut = await cutBox('assets/cover-dieline.svg', place.W, place.H), c = meta.cut;
+      if (cut && c) {
+        const rw = cut.w / ((c.x1 - c.x0) * iw), rh = cut.h / ((c.y1 - c.y0) * ih), s = (rw + rh) / 2;
+        if (Math.abs(rw / rh - 1) < 0.03 && Math.abs(iw * s / (meta.wpt * pxPerPt) - 1) < 0.05) {
+          w = iw * s; h = ih * s; x = cut.x + cut.w / 2 - (c.x0 + c.x1) / 2 * w; y = cut.y + cut.h / 2 - (c.y0 + c.y1) / 2 * h;
+        }
+      }
+      if (w === undefined) { w = meta.wpt * pxPerPt; h = w * ih / iw; x = box.x + box.w / 2 - w / 2; y = box.y + box.h / 2 - h / 2; }
+    } else {
+      const ar = iw / ih, boxAr = box.w / box.h;
+      if (ar < boxAr) { w = box.w; h = w / ar; } else { h = box.h; w = h * ar; }
+      x = box.x + box.w / 2 - w / 2; y = box.y + box.h / 2 - h / 2;
+    }
     return { x: x / place.W * 100, y: y / place.H * 100, w: w / place.W * 100, h: h / place.H * 100, scale: 100, rotate: 0 };
   }
   /* PDF: pierwsza strona renderowana do PNG (pdf.js, najpierw lokalnie, potem CDN). */
@@ -173,7 +205,9 @@ window.emburnDraftStore = (() => {
     const scale = Math.min(3000 / base.width, 3000 / base.height), viewport = page.getViewport({ scale });
     const canvas = document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
     await page.render({ canvasContext: canvas.getContext('2d'), viewport, background: 'rgba(0,0,0,0)' }).promise;
-    return canvas.toDataURL('image/png');
+    const cut = redBox(canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+    const meta = { wpt: base.width, hpt: base.height, cut: cut ? { x0: cut.x0 / canvas.width, y0: cut.y0 / canvas.height, x1: cut.x1 / canvas.width, y1: cut.y1 / canvas.height } : null };
+    return { src: canvas.toDataURL('image/png'), meta };
   }
   const readAsDataUrl = file => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
   projectUpload.querySelector('input').addEventListener('change', async event => {
@@ -182,13 +216,13 @@ window.emburnDraftStore = (() => {
     try {
       const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
       if (isPdf) setStatus('Wczytuję PDF…');
-      const src = isPdf ? await pdfToDataUrl(file) : await readAsDataUrl(file);
+      let src, meta = null; if (isPdf) { ({ src, meta } = await pdfToDataUrl(file)); } else { src = await readAsDataUrl(file); }
       const picture = await loadPicture(src);
       if (!picture || !picture.naturalWidth || !picture.naturalHeight) { setStatus('Nie można odczytać obrazu projektu'); return; }
-      const place = placement(), frame = await fitFrame(picture, place);
+      const place = placement(), frame = await fitFrame(picture, place, meta);
       const api = window.emburnEditor, state = api.getState(), list = state[place.where.product][place.where.side];
       const existingIdx = list.findIndex(item => item.isProjectArtwork); if (existingIdx !== -1) list.splice(existingIdx, 1);
-      list.unshift({ id: 'projekt-' + Date.now(), type: 'logo', isProjectArtwork: true, src, ...frame, color: '#18243d', name: 'Projekt wykrojnika' });
+      list.unshift({ id: 'projekt-' + Date.now(), type: 'logo', isProjectArtwork: true, src, ...frame, ...(meta ? { pdfMeta: meta } : {}), color: '#18243d', name: 'Projekt wykrojnika' });
       api.setState(state); setStatus('Dopasowano projekt do wykrojnika');
     } catch (error) { console.error('Wczytanie projektu:', error); setStatus('Nie udało się wczytać pliku projektu'); }
   });
@@ -198,7 +232,7 @@ window.emburnDraftStore = (() => {
     const item = (state[place.where.product]?.[place.where.side] || []).find(o => o.isProjectArtwork);
     if (!item) { setStatus('Najpierw wgraj projekt (PDF/PNG/JPG), potem użyj „Wypełnij obszar”'); return; }
     const picture = await loadPicture(item.src); if (!picture) return;
-    Object.assign(item, await fitFrame(picture, place));
+    Object.assign(item, await fitFrame(picture, place, item.pdfMeta));
     api.setState(state); setStatus('Projekt wypełnia obszar wykrojnika');
   });
   const backgroundPanel = document.createElement('section');
