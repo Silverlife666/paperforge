@@ -2,6 +2,79 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style id="pfAuthStyle">html.pf-locked body{visibility:hidden!important}
+#pfAuth{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#0f1b30;font:15px system-ui,Segoe UI,Arial,sans-serif;visibility:visible}
+#pfAuth form,#pfAuth .pf-box{width:min(360px,92vw);background:#fff;border-radius:14px;padding:28px 26px;box-shadow:0 20px 60px #0008;color:#17233e}
+#pfAuth h1{margin:0 0 4px;font-size:22px}#pfAuth p{margin:0 0 18px;color:#5c6b85;font-size:13px}
+#pfAuth label{display:block;font-weight:700;font-size:12px;margin:12px 0 5px}
+#pfAuth input{width:100%;box-sizing:border-box;border:1px solid #b9cde3;border-radius:8px;padding:11px 12px;font-size:15px}
+#pfAuth button{width:100%;margin-top:18px;border:0;border-radius:8px;padding:12px;background:#1f4fd8;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+#pfAuth button:disabled{opacity:.6;cursor:wait}#pfAuth .pf-err{min-height:18px;margin-top:12px;color:#c0262d;font-size:13px;font-weight:600}
+#pfLogout{margin-left:8px;border:1px solid #b9cde3;border-radius:999px;padding:3px 10px;background:#fff;color:#174477;font-size:12px;font-weight:700;cursor:pointer}</style>
+<script id="pfAuthScript">
+/* Bramka logowania (Supabase Auth, REST). Uzupełnij dwie wartości poniżej: Project URL i klucz „anon public”
+   (Supabase → Project Settings → API). Bez nich aplikacja pozostaje zablokowana. */
+(function () {
+  'use strict';
+  const SUPABASE_URL = 'https://hjadatjvyrjexgmicggi.supabase.co';          // np. 'https://abcdxyz.supabase.co'
+  const SUPABASE_ANON_KEY = 'sb_publishable_mZw_I5bNx_xuJb3jnX71eQ_iQdB8qCo';     // klucz „anon public”
+  const ALLOWED_EMAILS = [admin@paperforge.pl];        // np. ['ty@firma.pl']; puste = każde konto z Twojego projektu Supabase
+  const KEY = 'paperforge-auth';
+  const root = document.documentElement; root.classList.add('pf-locked');
+  const base = String(SUPABASE_URL).replace(/\/+$/, ''), configured = /^https?:\/\//.test(base) && SUPABASE_ANON_KEY.length > 20;
+  const headers = tok => ({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (tok || SUPABASE_ANON_KEY), 'Content-Type': 'application/json' });
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+  const save = s => localStorage.setItem(KEY, JSON.stringify({ access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600) }));
+  const allowed = u => !ALLOWED_EMAILS.length || ALLOWED_EMAILS.map(x => x.toLowerCase()).includes(String(u && u.email || '').toLowerCase());
+  async function api(path, opts) { const r = await fetch(base + path, opts); let j = null; try { j = await r.json(); } catch (e) {} return { ok: r.ok, status: r.status, json: j }; }
+  async function validate(s) {
+    if (!s || !s.access_token) return false;
+    if (s.expires_at && s.expires_at - 30 < Date.now() / 1000) { if (!(await refresh(s))) return false; s = read(); }
+    const r = await api('/auth/v1/user', { headers: headers(s.access_token) });
+    if (r.ok && allowed(r.json)) return true;
+    if (r.status === 401 && await refresh(s)) { const u = await api('/auth/v1/user', { headers: headers(read().access_token) }); return u.ok && allowed(u.json); }
+    return false;
+  }
+  async function refresh(s) {
+    if (!s || !s.refresh_token) return false;
+    const r = await api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: headers(), body: JSON.stringify({ refresh_token: s.refresh_token }) });
+    if (r.ok && r.json && r.json.access_token) { save(r.json); return true; } return false;
+  }
+  let box = null, watch = 0;
+  function ui(html) { if (!box) { box = document.createElement('div'); box.id = 'pfAuth'; root.appendChild(box); } box.innerHTML = html; return box; }
+  function unlock() { if (box) { box.remove(); box = null; } root.classList.remove('pf-locked'); addLogout(); clearInterval(watch); watch = setInterval(async () => { if (!(await validate(read()))) lock(); }, 300000); }
+  function lock(msg) { root.classList.add('pf-locked'); clearInterval(watch); document.getElementById('pfLogout')?.remove(); login(msg); }
+  function addLogout() {
+    if (document.getElementById('pfLogout')) return;
+    const put = () => { const host = document.getElementById('versionBadge')?.parentNode || document.getElementById('saveStatus')?.parentNode; if (!host) return false; const b = document.createElement('button'); b.id = 'pfLogout'; b.type = 'button'; b.textContent = 'Wyloguj'; b.onclick = async () => { const s = read(); localStorage.removeItem(KEY); if (s) api('/auth/v1/logout', { method: 'POST', headers: headers(s.access_token) }).catch(() => {}); lock(); }; host.append(b); return true; };
+    if (!put()) { let n = 0; const t = setInterval(() => { if (put() || ++n > 40) clearInterval(t); }, 250); }
+  }
+  function login(msg) {
+    if (!configured) { ui('<div class="pf-box"><h1>PaperForge Studio</h1><p>Brak konfiguracji logowania. Wpisz SUPABASE_URL i SUPABASE_ANON_KEY na początku pliku index.html (blok „Bramka logowania”).</p></div>'); return; }
+    const b = ui('<form><h1>PaperForge Studio</h1><p>Zaloguj się, aby wejść do konfiguratora.</p><label for="pfMail">E-mail</label><input id="pfMail" type="email" autocomplete="username" required><label for="pfPass">Hasło</label><input id="pfPass" type="password" autocomplete="current-password" required><button type="submit">Zaloguj</button><div class="pf-err" role="alert"></div></form>');
+    const f = b.querySelector('form'), err = b.querySelector('.pf-err'); err.textContent = msg || ''; b.querySelector('#pfMail').focus();
+    f.onsubmit = async e => {
+      e.preventDefault(); const btn = f.querySelector('button'); btn.disabled = true; err.textContent = '';
+      try {
+        const r = await api('/auth/v1/token?grant_type=password', { method: 'POST', headers: headers(), body: JSON.stringify({ email: f.querySelector('#pfMail').value.trim(), password: f.querySelector('#pfPass').value }) });
+        if (r.ok && r.json && r.json.access_token) {
+          if (!allowed(r.json.user)) { err.textContent = 'To konto nie ma dostępu do aplikacji.'; btn.disabled = false; return; }
+          save(r.json); unlock();
+        } else { err.textContent = r.status === 400 || r.status === 401 ? 'Nieprawidłowy e-mail lub hasło.' : r.status === 429 ? 'Zbyt wiele prób. Odczekaj chwilę.' : 'Nie można zalogować (błąd ' + (r.status || 'sieci') + ').'; btn.disabled = false; }
+      } catch (error) { err.textContent = 'Brak połączenia z serwerem logowania.'; btn.disabled = false; }
+    };
+  }
+  window.addEventListener('storage', e => { if (e.key === KEY && !e.newValue) lock(); });
+  const start = async () => {
+    if (!configured) { login(); return; }
+    ui('<div class="pf-box"><p style="margin:0">Sprawdzam logowanie…</p></div>');
+    try { if (await validate(read())) { unlock(); return; } } catch (e) {}
+    localStorage.removeItem(KEY); login();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+
 <title>PaperForge Studio · Twój projekt. Twoja marka.</title>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.js"}}</script>
 <style>
