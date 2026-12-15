@@ -18,7 +18,7 @@
   'use strict';
   const SUPABASE_URL = 'https://hjadatjvyrjexgmicggi.supabase.co';          // np. 'https://abcdxyz.supabase.co'
   const SUPABASE_ANON_KEY = 'sb_publishable_mZw_I5bNx_xuJb3jnX71eQ_iQdB8qCo';     // klucz „anon public”
-  const ALLOWED_EMAILS = [admin@paperforge.pl];        // np. ['ty@firma.pl']; puste = każde konto z Twojego projektu Supabase
+  const ALLOWED_EMAILS = ['admin@forgepaper.pl'];        // np. ['ty@firma.pl']; puste = każde konto z Twojego projektu Supabase
   const KEY = 'paperforge-auth';
   const root = document.documentElement; root.classList.add('pf-locked');
   const base = String(SUPABASE_URL).replace(/\/+$/, ''), configured = /^https?:\/\//.test(base) && SUPABASE_ANON_KEY.length > 20;
