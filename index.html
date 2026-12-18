@@ -520,6 +520,7 @@ window.emburnDraftStore = (() => {
       const layer = document.createElement('canvas'); layer.width = WIDTH; layer.height = HEIGHT; const layerContext = layer.getContext('2d'); layerContext.fillStyle = background; layerContext.fillRect(0, 0, WIDTH, HEIGHT); layerContext.globalCompositeOperation = 'destination-in'; layerContext.drawImage(mask, 0, 0, WIDTH, HEIGHT); context.drawImage(layer, 0, 0);
     }
     for (const object of objects) {
+      if (object.hidden) continue;
       const x = object.x / 100 * WIDTH, y = object.y / 100 * HEIGHT, w = object.w / 100 * WIDTH, h = object.h / 100 * HEIGHT;
       if (object.isProjectArtwork && object.type === 'logo' && object.src) {
         const logo = await image(object.src);
@@ -606,7 +607,7 @@ window.emburnDraftStore = (() => {
   const panel = document.querySelector('.background-studio');
   if (!art || !editor || !panel || !window.emburnExports) return;
   const button = document.createElement('button'); button.type = 'button'; button.className = 'compact-button';
-  button.textContent = 'Podgląd druku CMYK: wyłączony'; button.setAttribute('aria-pressed', 'false'); panel.append(button);
+  button.textContent = 'Podgląd druku CMYK: wyłączony'; button.title = 'Symulacja ISO Coated v2 z barwą papieru; działa w 2D i 3D'; button.setAttribute('aria-pressed', 'false'); panel.append(button);
   let enabled = false, token = 0, timer;
   function remove() { art.querySelector('.print-proof-overlay')?.remove(); }
   async function update() {
@@ -751,6 +752,242 @@ window.emburnDraftStore = (() => {
   updateCoverLayout();
 })();
 </script>
+<style id="pfToolbarStyle">
+.toolbar{align-items:center;gap:4px;padding:6px 8px;width:max-content;max-width:calc(100% - 16px)}
+.toolbar .tool{display:inline-flex;align-items:center;gap:6px;min-height:34px;white-space:nowrap}
+.toolbar .tool svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.toolbar .tool:disabled{opacity:.35;cursor:not-allowed;background:#fff;color:#24405f}
+.toolbar .tool.on{background:#112e50;color:#fff}
+.toolbar .tb-sep{width:1px;height:22px;background:#d4e0ec;margin:0 3px;flex:none}
+.toolbar .tb-wrap{position:relative;display:inline-flex}
+.pf-pop{position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 0;z-index:9;display:grid;gap:6px;padding:10px;border:1px solid #d4e0ec;border-radius:10px;background:#fff;box-shadow:0 8px 24px #27466338;min-width:190px}
+.pf-pop[hidden]{display:none}
+.pf-pop .pf-seg{display:flex;gap:4px}.pf-pop .pf-seg button{flex:1;border:1px solid #b9cde3;border-radius:6px;padding:5px 6px;background:#fff;color:#174477;font-size:12px;font-weight:700}
+.pf-pop .pf-seg button.on{background:#112e50;border-color:#112e50;color:#fff}
+.pf-pop .pf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.pf-pop .pf-grid button{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid #d4e0ec;border-radius:7px;padding:6px 4px;background:#f9fbfd;color:#24405f;font-size:11px;font-weight:700}
+.pf-pop .pf-grid button:hover{background:#edf4ff;color:#164aa7}.pf-pop .pf-grid svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.pf-zoom{position:absolute;right:14px;top:62px;z-index:5;display:flex;align-items:center;gap:3px;padding:5px;background:#ffffffed;border:1px solid #d4e0ec;border-radius:10px;box-shadow:0 5px 18px #27466325}
+.pf-zoom button{border:0;background:#fff;color:#24405f;border-radius:6px;min-width:32px;height:32px;padding:0 8px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.pf-zoom button:hover{background:#edf4ff;color:#164aa7}.pf-zoom button.on{background:#112e50;color:#fff}.pf-zoom svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pf-zoom .tb-sep{width:1px;height:20px;background:#d4e0ec;margin:0 2px}
+.editor.view-3d .pf-zoom,.editor.view-3d .pf-grid-layer{display:none}
+.editor #artboard{transform:translate(var(--pf-px,0px),var(--pf-py,0px)) scale(var(--pf-zoom,1));transform-origin:center}
+.editor.pf-panning,.editor.pf-panning *{cursor:grabbing!important}.editor.pf-pan-ready,.editor.pf-pan-ready .object{cursor:grab!important}
+.object.pf-hidden{display:none!important}
+.object.pf-locked{cursor:default!important}.object.pf-locked::after{content:"🔒";position:absolute;right:2px;top:2px;font-size:12px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 2px #fff)}
+.pf-grid-layer{position:absolute;z-index:3;pointer-events:none;background-image:linear-gradient(#2457d633 1px,transparent 1px),linear-gradient(90deg,#2457d633 1px,transparent 1px)}
+.layer-row.pf-off>button:first-child{opacity:.45;text-decoration:line-through}
+.pf-layer-flags{display:flex;gap:3px;margin-right:3px}.pf-layer-flags button{width:25px;height:25px;border:1px solid #c8d8e7;border-radius:5px;background:#fff;color:#234364;font-size:12px;padding:0}.pf-layer-flags button.on{background:#112e50;color:#fff;border-color:#112e50}
+.layer-row:has(.pf-layer-flags){grid-template-columns:1fr auto auto}
+@media(max-width:1380px){.toolbar .tool .lbl{display:none}.toolbar .tool{min-width:42px;justify-content:center}}
+@media(max-width:680px){.toolbar .tool{min-height:44px;min-width:44px}.pf-zoom button{min-height:40px;min-width:40px}}
+</style>
+<script id="pfToolbarScript">
+/* Pasek narzędzi edytora 2D: ikony, stany nieaktywne, cofnij/ponów, wyrównanie, kolejność, blokada/ukrycie, zoom z przesuwaniem, siatka, skróty. */
+(() => {
+  const api = window.emburnEditor, editor = document.querySelector('#editor'), artboard = document.querySelector('#artboard'), toolbar = document.querySelector('.toolbar');
+  if (!api || !editor || !artboard || !toolbar) return;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const ico = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+  const I = {
+    text: ico('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'), logo: ico('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5L5 21"/>'),
+    undo: ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), redo: ico('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),
+    dup: ico('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'), del: ico('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/>'),
+    align: ico('<path d="M4 3v18M20 3v18"/><rect x="8" y="7" width="8" height="4" rx="1"/><rect x="6" y="14" width="12" height="4" rx="1"/>'),
+    top: ico('<rect x="8" y="3" width="12" height="12" rx="2"/><path d="M4 8v11a2 2 0 0 0 2 2h11"/>'), bottom: ico('<rect x="4" y="9" width="12" height="12" rx="2"/><path d="M8 5h11a1 1 0 0 1 1 1v11"/>'),
+    lock: ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'), eye: ico('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+    minus: ico('<path d="M5 12h14"/>'), plus: ico('<path d="M12 5v14M5 12h14"/>'), fit: ico('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    grid: ico('<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>'), guide: ico('<path d="M4 12h16M12 4v16" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.2"/>'),
+    aL: ico('<path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/>'), aC: ico('<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>'), aR: ico('<path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="10" y="14" width="7" height="4" rx="1"/>'),
+    aT: ico('<path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="7" rx="1"/>'), aM: ico('<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>'), aB: ico('<path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/>')
+  };
+  const mk = (cls, html, title, extra = {}) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.title = title; b.setAttribute('aria-label', title.replace(/\s*\(.*\)$/, '')); Object.assign(b, extra); return b; };
+  const set = (button, icon, label) => { button.innerHTML = icon + (label ? '<span class="lbl">' + label + '</span>' : ''); };
+  const sep = () => { const s = document.createElement('i'); s.className = 'tb-sep'; return s; };
+
+  /* --- przyciski paska --- */
+  const addText = $('#addText'), addLogo = $('#addLogo'), duplicate = $('#duplicate'), remove = $('#remove');
+  set(addText, I.text, 'Tekst'); addText.title = 'Dodaj tekst (T)'; set(addLogo, I.logo, 'Logo'); addLogo.title = 'Dodaj logo (L)';
+  set(duplicate, I.dup, 'Duplikuj'); duplicate.title = 'Duplikuj (Ctrl+D)'; set(remove, I.del, 'Usuń'); remove.title = 'Usuń (Delete)';
+  const undo = mk('tool', I.undo, 'Cofnij (Ctrl+Z)'), redo = mk('tool', I.redo, 'Ponów (Ctrl+Y)');
+  const alignBtn = mk('tool', I.align + '<span class="lbl">Wyrównaj</span>', 'Wyrównaj do wykrojnika lub arkusza');
+  const front = mk('tool', I.top, 'Na wierzch (Ctrl+])'), back = mk('tool', I.bottom, 'Pod spód (Ctrl+[)');
+  const lock = mk('tool', I.lock, 'Zablokuj / odblokuj (Ctrl+L)'), hide = mk('tool', I.eye, 'Ukryj element (Ctrl+H); przywrócisz go w panelu Warstwy');
+  const wrap = document.createElement('span'); wrap.className = 'tb-wrap';
+  const pop = document.createElement('div'); pop.className = 'pf-pop'; pop.hidden = true;
+  pop.innerHTML = '<div class="pf-seg"><button type="button" data-target="shape" class="on">Do wykrojnika</button><button type="button" data-target="sheet">Do arkusza</button></div><div class="pf-grid">' +
+    [['left', I.aL, 'Do lewej'], ['hc', I.aC, 'Środek'], ['right', I.aR, 'Do prawej'], ['top', I.aT, 'U góry'], ['vc', I.aM, 'Środek'], ['bottom', I.aB, 'Na dole']].map(([k, i, t]) => '<button type="button" data-align="' + k + '">' + i + t + '</button>').join('') + '</div>';
+  wrap.append(alignBtn, pop);
+  toolbar.replaceChildren(addText, addLogo, sep(), undo, redo, sep(), duplicate, remove, sep(), wrap, front, back, sep(), lock, hide);
+
+  /* --- zoom / siatka / prowadnice --- */
+  const zoomBox = document.createElement('div'); zoomBox.className = 'pf-zoom';
+  const zOut = mk('', I.minus, 'Pomniejsz (−)'), zPct = mk('', '100%', 'Dopasuj do okna (0)'), zIn = mk('', I.plus, 'Powiększ (+)'), zFit = mk('', I.fit, 'Dopasuj do okna (0)');
+  const gridBtn = mk('', I.grid, 'Siatka (G)'), guideBtn = mk('', I.guide, 'Prowadnice (Shift+G)');
+  zoomBox.append(zOut, zPct, zIn, zFit, sep(), gridBtn, guideBtn); editor.append(zoomBox);
+  let zoom = 1, px = 0, py = 0, gridOn = false;
+  const gridLayer = document.createElement('div'); gridLayer.className = 'pf-grid-layer'; gridLayer.hidden = true; editor.append(gridLayer);
+  const place = () => { const cover = api.getContext().product === 'filters' && document.body.dataset.filterKind !== 'papers'; return { cover, W: cover ? 2481 : 1960, H: cover ? 1612 : 1494, mask: cover ? 'assets/cover-mask.svg' : 'assets/bleed-mask.svg' }; };
+  function layoutGrid() {
+    gridLayer.hidden = !gridOn; if (!gridOn) return;
+    const r = artboard.getBoundingClientRect(), h = editor.getBoundingClientRect(), p = place(), cols = p.cover ? 21 : 20, cell = r.width / cols;
+    Object.assign(gridLayer.style, { left: r.left - h.left + 'px', top: r.top - h.top + 'px', width: r.width + 'px', height: r.height + 'px', backgroundSize: cell + 'px ' + cell + 'px' });
+  }
+  function applyZoom() {
+    const aw = artboard.offsetWidth * zoom, ah = artboard.offsetHeight * zoom, limX = Math.max(0, aw / 2 + editor.clientWidth / 2 - 90), limY = Math.max(0, ah / 2 + editor.clientHeight / 2 - 90);
+    px = Math.max(-limX, Math.min(limX, px)); py = Math.max(-limY, Math.min(limY, py));
+    if (zoom === 1) { px = 0; py = 0; }
+    editor.style.setProperty('--pf-zoom', zoom); editor.style.setProperty('--pf-px', px + 'px'); editor.style.setProperty('--pf-py', py + 'px');
+    zPct.textContent = Math.round(zoom * 100) + '%'; requestAnimationFrame(() => { layoutGrid(); document.dispatchEvent(new Event('pf-layout')); window.dispatchEvent(new Event('resize')); });
+  }
+  const setZoom = (z, cx, cy) => { const next = Math.max(1, Math.min(4, Math.round(z * 100) / 100)); if (cx !== undefined) { const r = editor.getBoundingClientRect(), ox = cx - (r.left + r.width / 2) - px, oy = cy - (r.top + r.height / 2) - py, k = next / zoom; px -= ox * (k - 1); py -= oy * (k - 1); } zoom = next; applyZoom(); };
+  zIn.onclick = () => setZoom(zoom * 1.25); zOut.onclick = () => setZoom(zoom / 1.25); zFit.onclick = zPct.onclick = () => { zoom = 1; px = py = 0; applyZoom(); };
+  gridBtn.onclick = () => { gridOn = !gridOn; gridBtn.classList.toggle('on', gridOn); layoutGrid(); };
+  const guidesCheck = () => $('#guidesVisible');
+  guideBtn.onclick = () => { const c = guidesCheck(); if (!c) return; c.checked = !c.checked; c.dispatchEvent(new Event('change')); syncButtons(); };
+  new ResizeObserver(() => layoutGrid()).observe(editor); new ResizeObserver(() => layoutGrid()).observe(artboard);
+  editor.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), e.clientX, e.clientY); }, { passive: false });
+  /* przesuwanie: spacja+przeciąganie, środkowy przycisk lub przeciąganie tła przy powiększeniu */
+  let space = false, pan = null;
+  const typing = t => t && (t.closest('input,textarea,select,[contenteditable="true"]'));
+  editor.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toolbar,.pf-zoom,.canvas-note,.guide-layer .guide-line')) return;
+    if (!(e.button === 1 || (e.button === 0 && (space || (zoom > 1 && (e.target === editor || e.target === gridLayer)))))) return;
+    e.preventDefault(); e.stopPropagation(); pan = { x: e.clientX, y: e.clientY, px, py }; editor.classList.add('pf-panning'); editor.setPointerCapture(e.pointerId);
+  }, true);
+  editor.addEventListener('pointermove', e => { if (!pan) return; px = pan.px + e.clientX - pan.x; py = pan.py + e.clientY - pan.y; applyZoom(); });
+  const endPan = () => { if (!pan) return; pan = null; editor.classList.remove('pf-panning'); };
+  editor.addEventListener('pointerup', endPan); editor.addEventListener('pointercancel', endPan);
+
+  /* --- operacje na zaznaczonym elemencie --- */
+  const selId = () => artboard.querySelector('.object.selected')?.dataset.id || null;
+  const selEl = () => artboard.querySelector('.object.selected');
+  function edit(fn) {
+    const id = selId(); if (!id) return false;
+    const state = api.getState(), w = api.getContext(), list = state[w.product][w.side], i = list.findIndex(o => o.id === id); if (i < 0) return false;
+    const keep = fn(list, i, list[i]); api.setState(state);
+    if (keep !== false) artboard.querySelector('.object[data-id="' + (typeof keep === 'string' ? keep : id) + '"]')?.click();
+    return true;
+  }
+  const maskCache = new Map();
+  async function maskBox(src, W, H) {
+    const key = src + W; if (maskCache.has(key)) return maskCache.get(key);
+    let box = { x: 0, y: 0, w: W, h: H };
+    try {
+      const img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+      if (img) { const k = 2, cw = Math.round(W / k), ch = Math.round(H / k), c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, cw, ch); const d = g.getImageData(0, 0, cw, ch).data; let x0 = cw, y0 = ch, x1 = -1, y1 = -1; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 >= x0) box = { x: x0 * k, y: y0 * k, w: (x1 - x0 + 1) * k, h: (y1 - y0 + 1) * k }; }
+    } catch (error) { console.warn('Maska wykrojnika:', error); }
+    maskCache.set(key, box); return box;
+  }
+  let alignTarget = 'shape';
+  async function alignTo(kind) {
+    const p = place(), box = alignTarget === 'sheet' ? { x: 0, y: 0, w: p.W, h: p.H } : await maskBox(p.mask, p.W, p.H);
+    edit((list, i, o) => {
+      const s = (o.scale || 100) / 100, wp = o.w / 100 * p.W * s, hp = o.h / 100 * p.H * s, t = (o.rotate || 0) * Math.PI / 180, c = Math.abs(Math.cos(t)), n = Math.abs(Math.sin(t)), bw = wp * c + hp * n, bh = wp * n + hp * c;
+      let cx = (o.x + o.w / 2) / 100 * p.W, cy = (o.y + o.h / 2) / 100 * p.H;
+      if (kind === 'left') cx = box.x + bw / 2; else if (kind === 'right') cx = box.x + box.w - bw / 2; else if (kind === 'hc') cx = box.x + box.w / 2;
+      else if (kind === 'top') cy = box.y + bh / 2; else if (kind === 'bottom') cy = box.y + box.h - bh / 2; else if (kind === 'vc') cy = box.y + box.h / 2;
+      o.x = cx / p.W * 100 - o.w / 2; o.y = cy / p.H * 100 - o.h / 2;
+    });
+  }
+  alignBtn.onclick = e => { e.stopPropagation(); pop.hidden = !pop.hidden; };
+  pop.addEventListener('click', e => {
+    e.stopPropagation(); const t = e.target.closest('[data-target]'), a = e.target.closest('[data-align]');
+    if (t) { alignTarget = t.dataset.target; pop.querySelectorAll('[data-target]').forEach(b => b.classList.toggle('on', b === t)); }
+    if (a) alignTo(a.dataset.align);
+  });
+  document.addEventListener('click', () => { pop.hidden = true; });
+  const order = dir => edit((list, i, o) => { list.splice(i, 1); if (dir === 'top') list.push(o); else list.unshift(o); });
+  front.onclick = () => order('top'); back.onclick = () => order('bottom');
+  const toggleFlag = (flag, keepSelected = true) => edit((list, i, o) => { if (o[flag]) delete o[flag]; else o[flag] = true; return keepSelected ? undefined : false; });
+  lock.onclick = () => toggleFlag('locked'); hide.onclick = () => toggleFlag('hidden', false);
+  undo.onclick = () => $('#undoProject')?.click(); redo.onclick = () => $('#redoProject')?.click();
+  /* własny „Duplikuj”: kopia bez flag blokady/ukrycia i bez znacznika projektu wykrojnika */
+  function duplicateSelected() {
+    const id = selId(); if (!id) return;
+    let newId = null;
+    edit((list, i, o) => { const n = JSON.parse(JSON.stringify(o)); n.id = 'o' + Date.now() + Math.random().toString(16).slice(2); delete n.locked; delete n.hidden; delete n.isProjectArtwork; delete n.pdfMeta; n.x = Math.min(100 - n.w, n.x + 3); n.y = Math.min(100 - n.h, n.y + 3); list.push(n); newId = n.id; return newId; });
+  }
+  function removeSelected() { if (!selId() || selEl()?.classList.contains('pf-locked')) return; remove.dataset.pfGo = '1'; remove.click(); delete remove.dataset.pfGo; }
+  toolbar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b === duplicate) { e.stopImmediatePropagation(); duplicateSelected(); }
+    else if (b === remove && selEl()?.classList.contains('pf-locked')) { e.stopImmediatePropagation(); document.querySelector('#saveStatus').textContent = 'Element jest zablokowany'; }
+  }, true);
+  /* zablokowane elementy nie przesuwają się ani nie skalują przez przeciąganie */
+  artboard.addEventListener('pointerdown', e => { if (e.target.closest('.object.pf-locked')) e.stopPropagation(); }, true);
+
+  /* --- stany przycisków --- */
+  function syncButtons() {
+    const el = selEl(), has = !!el, isLocked = !!el?.classList.contains('pf-locked'), isHidden = !!el?.classList.contains('pf-hidden');
+    duplicate.disabled = !has; remove.disabled = !has || isLocked; alignBtn.disabled = !has || isLocked; front.disabled = !has; back.disabled = !has; lock.disabled = !has; hide.disabled = !has;
+    lock.classList.toggle('on', isLocked); lock.title = (isLocked ? 'Odblokuj' : 'Zablokuj') + ' element (Ctrl+L)'; hide.classList.toggle('on', isHidden); hide.title = (isHidden ? 'Pokaż' : 'Ukryj') + ' element (Ctrl+H)';
+    undo.disabled = !!$('#undoProject')?.disabled; redo.disabled = !!$('#redoProject')?.disabled;
+    guideBtn.classList.toggle('on', !!guidesCheck()?.checked); if (!has) pop.hidden = true;
+  }
+  let raf = 0;
+  function decorate() {
+    raf = 0; let list = [];
+    try { const s = api.getState(), w = api.getContext(); list = s[w.product]?.[w.side] || []; } catch (e) {}
+    const map = new Map(list.map(o => [o.id, o]));
+    artboard.querySelectorAll('.object').forEach(el => { const o = map.get(el.dataset.id); el.classList.toggle('pf-locked', !!o?.locked); el.classList.toggle('pf-hidden', !!o?.hidden); });
+    decorateLayers(map); syncButtons();
+  }
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(decorate); };
+  new MutationObserver(schedule).observe(artboard, { childList: true, subtree: true });
+  document.addEventListener('projectchange', () => setTimeout(schedule, 0)); document.addEventListener('click', () => setTimeout(schedule, 0));
+  ['#undoProject', '#redoProject'].forEach(s => { const b = $(s); if (b) new MutationObserver(syncButtons).observe(b, { attributes: true, attributeFilter: ['disabled'] }); });
+
+  /* panel Warstwy: oko i kłódka przy każdej warstwie */
+  const layerList = $('#layerList');
+  function decorateLayers(map) {
+    if (!layerList) return;
+    layerList.querySelectorAll('.layer-row').forEach(row => {
+      const id = row.querySelector('[data-select]')?.dataset.select; if (!id) return; const o = map.get(id) || {};
+      let box = row.querySelector('.pf-layer-flags');
+      if (!box) { box = document.createElement('span'); box.className = 'pf-layer-flags'; box.innerHTML = '<button type="button" data-pf-flag="hidden" title="Pokaż / ukryj warstwę">👁</button><button type="button" data-pf-flag="locked" title="Zablokuj / odblokuj warstwę">🔒</button>'; row.querySelector('.layer-order')?.before(box); }
+      box.querySelector('[data-pf-flag="hidden"]').classList.toggle('on', !!o.hidden); box.querySelector('[data-pf-flag="locked"]').classList.toggle('on', !!o.locked); row.classList.toggle('pf-off', !!o.hidden);
+    });
+  }
+  if (layerList) {
+    layerList.addEventListener('click', e => {
+      const b = e.target.closest('[data-pf-flag]'); if (!b) return; e.stopPropagation();
+      const id = b.closest('.layer-row').querySelector('[data-select]').dataset.select, flag = b.dataset.pfFlag;
+      const state = api.getState(), w = api.getContext(), o = state[w.product][w.side].find(x => x.id === id); if (!o) return;
+      if (o[flag]) delete o[flag]; else o[flag] = true; api.setState(state);
+    }, true);
+    new MutationObserver(schedule).observe(layerList, { childList: true });
+  }
+
+  /* --- skróty klawiszowe --- */
+  document.addEventListener('keydown', e => {
+    if (editor.classList.contains('view-3d') || typing(e.target) || document.documentElement.classList.contains('pf-locked')) return;
+    const k = e.key, mod = e.ctrlKey || e.metaKey, kl = k.toLowerCase();
+    if (k === ' ' && !mod) { if (!space) { space = true; editor.classList.add('pf-pan-ready'); } e.preventDefault(); return; }
+    if (mod && kl === 'z') { e.preventDefault(); (e.shiftKey ? redo : undo).click(); }
+    else if (mod && kl === 'y') { e.preventDefault(); redo.click(); }
+    else if (mod && kl === 'd') { e.preventDefault(); if (!duplicate.disabled) duplicateSelected(); }
+    else if (mod && kl === 'l') { e.preventDefault(); if (!lock.disabled) lock.click(); }
+    else if (mod && kl === 'h') { e.preventDefault(); if (!hide.disabled) hide.click(); }
+    else if (mod && k === ']') { e.preventDefault(); if (!front.disabled) front.click(); }
+    else if (mod && k === '[') { e.preventDefault(); if (!back.disabled) back.click(); }
+    else if (!mod && (k === 'Delete' || k === 'Backspace')) { if (!remove.disabled) { e.preventDefault(); remove.click(); } }
+    else if (!mod && k === 'Escape') { pop.hidden = true; if (selId()) artboard.click(); }
+    else if (!mod && (k === '+' || k === '=')) setZoom(zoom * 1.25); else if (!mod && (k === '-' || k === '_')) setZoom(zoom / 1.25); else if (!mod && k === '0') zFit.click();
+    else if (!mod && kl === 'g') (e.shiftKey ? guideBtn : gridBtn).click();
+    else if (!mod && kl === 't') addText.click(); else if (!mod && kl === 'l') addLogo.click();
+    else if (!mod && k.startsWith('Arrow') && selId() && !selEl().classList.contains('pf-locked')) {
+      e.preventDefault(); const step = e.shiftKey ? 1 : 0.2, dx = k === 'ArrowLeft' ? -step : k === 'ArrowRight' ? step : 0, dy = k === 'ArrowUp' ? -step : k === 'ArrowDown' ? step : 0;
+      edit((list, i, o) => { o.x = Math.round((o.x + dx) * 100) / 100; o.y = Math.round((o.y + dy) * 100) / 100; });
+    }
+  });
+  document.addEventListener('keyup', e => { if (e.key === ' ') { space = false; editor.classList.remove('pf-pan-ready'); } });
+  window.addEventListener('blur', () => { space = false; editor.classList.remove('pf-pan-ready'); });
+  window.pfToolbar = { zoom: z => setZoom(z), grid: () => gridBtn.click(), align: alignTo };
+  decorate();
+})();
+</script>
 <script src="assets/vendor/babylon/babylon-5.50.1.js"></script>
 <script src="assets/vendor/babylon/babylonjs-loaders-5.50.1.min.js"></script>
 <script src="assets/bigowanie.js"></script>
@@ -793,7 +1030,7 @@ window.emburnDraftStore = (() => {
   async function show(which){try{status.textContent='Wczytywanie modelu 3D…';engine.resize();scene.render();requestRender();const asset=await load(which);Object.entries(model).forEach(([key,value])=>setAssetEnabled(value,key===which));fit(asset);scene.render();requestRender();status.textContent='Projekt roboczy';}catch(error){requestRender();console.error('Babylon GLB:',error);status.textContent='Nie udało się wczytać modelu 3D — sprawdź konsolę'}}
   function img(src){if(!imageCache.has(src))imageCache.set(src,new Promise(resolve=>{const value=new Image();value.onload=()=>resolve(value);value.onerror=()=>resolve(null);value.src=src}));return imageCache.get(src)}
   const UV={cover_back:{x:.045,y:0,sx:1,sy:1},papers_front:{x:-.0112,y:-.0117,sx:1.001,sy:1.0015},papers_back:{x:.0114,y:-.0117,sx:1.001,sy:1.0015}};
-  async function paint(item,objects,background,t={x:0,y:0,sx:1,sy:1},maskSrc='assets/bleed-mask.svg'){const{ctx,width,height,texture}=item;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle=background||'#fff';ctx.fillRect(0,0,width,height);ctx.setTransform(t.sx,0,0,t.sy,t.x*width,t.y*height);const mask=await img(maskSrc);for(const object of objects||[]){const x=object.x/100*width,y=object.y/100*height,w=object.w/100*width,h=object.h/100*height;if(object.isProjectArtwork&&object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const artLayer=document.createElement('canvas');artLayer.width=width;artLayer.height=height;const artCtx=artLayer.getContext('2d');artCtx.translate(x+w/2,y+h/2);artCtx.rotate((object.rotate||0)*Math.PI/180);artCtx.scale((object.scale||100)/100,(object.scale||100)/100);artCtx.drawImage(logo,-w/2,-h/2,w,h);if(mask){artCtx.setTransform(1,0,0,1,0,0);artCtx.globalCompositeOperation='destination-in';artCtx.drawImage(mask,0,0,width,height);}ctx.drawImage(artLayer,0,0);}continue;}ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate((object.rotate||0)*Math.PI/180);ctx.scale((object.scale||100)/100,(object.scale||100)/100);if(object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const factor=Math.min(w/logo.width,h/logo.height);ctx.drawImage(logo,-logo.width*factor/2,-logo.height*factor/2,logo.width*factor,logo.height*factor)}}else window.paperForgeText(ctx,object,width,w,h);ctx.restore()}if(window.paperForgeProofEnabled){const cms=await (await import('./assets/color-management.js')).colorManagement();cms.proofCanvas(ctx.canvas)}texture.update(false)}
+  async function paint(item,objects,background,t={x:0,y:0,sx:1,sy:1},maskSrc='assets/bleed-mask.svg'){const{ctx,width,height,texture}=item;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle=background||'#fff';ctx.fillRect(0,0,width,height);ctx.setTransform(t.sx,0,0,t.sy,t.x*width,t.y*height);const mask=await img(maskSrc);for(const object of objects||[]){if(object.hidden)continue;const x=object.x/100*width,y=object.y/100*height,w=object.w/100*width,h=object.h/100*height;if(object.isProjectArtwork&&object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const artLayer=document.createElement('canvas');artLayer.width=width;artLayer.height=height;const artCtx=artLayer.getContext('2d');artCtx.translate(x+w/2,y+h/2);artCtx.rotate((object.rotate||0)*Math.PI/180);artCtx.scale((object.scale||100)/100,(object.scale||100)/100);artCtx.drawImage(logo,-w/2,-h/2,w,h);if(mask){artCtx.setTransform(1,0,0,1,0,0);artCtx.globalCompositeOperation='destination-in';artCtx.drawImage(mask,0,0,width,height);}ctx.drawImage(artLayer,0,0);}continue;}ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate((object.rotate||0)*Math.PI/180);ctx.scale((object.scale||100)/100,(object.scale||100)/100);if(object.type==='logo'&&object.src){const logo=await img(object.src);if(logo){const factor=Math.min(w/logo.width,h/logo.height);ctx.drawImage(logo,-logo.width*factor/2,-logo.height*factor/2,logo.width*factor,logo.height*factor)}}else window.paperForgeText(ctx,object,width,w,h);ctx.restore()}if(window.paperForgeProofEnabled){const cms=await (await import('./assets/color-management.js')).colorManagement();cms.proofCanvas(ctx.canvas)}texture.update(false)}
   function paintCalibration(item,label,color){const{ctx,width,height,texture}=item;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle=color;ctx.fillRect(0,0,width,height);ctx.strokeStyle='#111';ctx.lineWidth=Math.max(2,width/800);for(let i=0;i<=8;i++){const x=i/8*width,y=i/8*height;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke()}ctx.fillStyle='#111';ctx.font='900 '+Math.round(width*.07)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,width/2,height/2);ctx.font='700 '+Math.round(width*.025)+'px Arial';ctx.fillText('GÓRA ↑',width/2,height*.10);ctx.fillText('LEWO ←',width*.12,height/2);ctx.fillText('PRAWO →',width*.88,height/2);ctx.fillStyle='#fff';ctx.fillText('0,0',width*.04,height*.04);ctx.fillText('1,1',width*.96,height*.96);texture.update(false)}
   function readDesigns(){if(designs)return clone(designs);return read(designKey,{})}function writeDesigns(next){designs=clone(next);window.emburnDraftStore.save(designKey,next)}function bufferKey(nextKind=kind,nextSide=side()){return nextKind+'_'+nextSide}function ensure(){const state=api.getState(),saved=readDesigns();saved.cover_front??=clone(state.filters?.front||[]);saved.cover_back??=clone(state.filters?.back||[]);saved.papers_front??=clone(state.plain?.front||[]);saved.papers_back??=clone(state.plain?.back||[]);writeDesigns(saved);return saved}function saveBuffer(){if(!isSet()||applying||!activeBuffer)return;const saved=ensure(),state=api.getState(),activeSide=activeBuffer.endsWith('_back')?'back':'front';saved[activeBuffer]=clone(state.filters?.[activeSide]||[]);writeDesigns(saved)}function loadBuffer(){if(!isSet())return;const key=bufferKey(),targetSide=side(),saved=ensure(),state=api.getState();state.filters||={};state.filters[targetSide]=clone(saved[key]||[]);applying=true;api.setState(state);applying=false;activeBuffer=key}
   window.emburnFilterDesigns={get:()=>{saveBuffer();return readDesigns()},set:value=>{writeDesigns(value);loadBuffer();schedule(true)},getColor:()=>filterColor,setColor:setColor};
