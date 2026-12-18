@@ -19,8 +19,7 @@
   const SUPABASE_URL = 'https://hjadatjvyrjexgmicggi.supabase.co';          // np. 'https://abcdxyz.supabase.co'
   const SUPABASE_ANON_KEY = 'sb_publishable_mZw_I5bNx_xuJb3jnX71eQ_iQdB8qCo';     // klucz „anon public”
   const ALLOWED_EMAILS = ['admin@forgepaper.pl'];        // np. ['ty@firma.pl']; puste = każde konto z Twojego projektu Supabase
-  const KEY = 'paperforge-auth';
-  const root = document.documentElement; root.classList.add('pf-locked');
+
   const base = String(SUPABASE_URL).replace(/\/+$/, ''), configured = /^https?:\/\//.test(base) && SUPABASE_ANON_KEY.length > 20;
   const headers = tok => ({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (tok || SUPABASE_ANON_KEY), 'Content-Type': 'application/json' });
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
@@ -714,7 +713,7 @@ window.emburnDraftStore = (() => {
   function download(blob,name) { const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=name;link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000); }
   const panel = document.createElement('section'); panel.className='group utility-panel'; panel.innerHTML='<h3>Paczka produkcyjna</h3><button id="downloadPackage" class="compact-button primary-compact" type="button">Pobierz ZIP produkcyjny</button><p class="zip-note">PDF CMYK, TIFF CMYK 300 DPI, podgląd SVG i dane projektu.</p>';
   (document.querySelector('.background-studio') || document.querySelector('.upload').closest('.group')).before(panel);
-  panel.querySelector('#downloadPackage').onclick = async () => { const button=panel.querySelector('#downloadPackage'); button.disabled=true; button.textContent='Tworzę paczkę…'; try { const canvas=await exp.renderExportCanvas(), cmyk=await exp.cmykBytes(canvas), pdf=await exp.buildPdf(cmyk), tiff=await exp.buildTiff(cmyk), preview='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image href="'+canvas.toDataURL('image/png')+'" width="'+canvas.width+'" height="'+canvas.height+'"/></svg>', base=exp.name(), files=[{name:base+'-CMYK.pdf',data:new Uint8Array(await pdf.arrayBuffer())},{name:base+'-CMYK.tif',data:new Uint8Array(await tiff.arrayBuffer())},{name:base+'-podglad.svg',data:textBytes(preview)},{name:base+'-projekt.json',data:textBytes(JSON.stringify({project:api.getState(),backgrounds:read(backgroundKey,{}),exportedAt:new Date().toISOString()},null,2))}]; download(zip(files),base+'-paczka-produkcyjna.zip'); document.querySelector('#saveStatus').textContent='Pobrano paczkę produkcyjną ZIP'; } catch(error) { console.error(error); document.querySelector('#saveStatus').textContent='Nie udało się utworzyć paczki ZIP'; } finally { button.disabled=false; button.textContent='Pobierz ZIP produkcyjny'; } };
+  panel.querySelector('#downloadPackage').onclick = async () => { const button=panel.querySelector('#downloadPackage'); button.disabled=true; button.textContent='Tworzę paczkę…'; try { const canvas=await exp.renderExportCanvas(), cmyk=await exp.cmykBytes(canvas), pdf=await exp.buildPdf(cmyk), tiff=await exp.buildTiff(cmyk), preview='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image href="'+canvas.toDataURL('image/png')+'" width="'+canvas.width+'" height="'+canvas.height+'"/></svg>', base=exp.name(), files=[{name:base+'-CMYK.pdf',data:new Uint8Array(await pdf.arrayBuffer())},{name:base+'-CMYK.tif',data:new Uint8Array(await tiff.arrayBuffer())},{name:base+'-DRUK-znaczniki-wykrojnik.pdf',data:new Uint8Array(await (await window.emburnPrint.buildPrintPdf()).arrayBuffer())},{name:base+'-specyfikacja.pdf',data:new Uint8Array(await (await window.emburnPrint.buildSpecPdf()).arrayBuffer())},{name:base+'-podglad.svg',data:textBytes(preview)},{name:base+'-projekt.json',data:textBytes(JSON.stringify({project:api.getState(),backgrounds:read(backgroundKey,{}),exportedAt:new Date().toISOString()},null,2))}]; download(zip(files),base+'-paczka-produkcyjna.zip'); document.querySelector('#saveStatus').textContent='Pobrano paczkę produkcyjną ZIP'; } catch(error) { console.error(error); document.querySelector('#saveStatus').textContent='Nie udało się utworzyć paczki ZIP'; } finally { button.disabled=false; button.textContent='Pobierz ZIP produkcyjny'; } };
 })();
 </script>
 <script>
@@ -988,6 +987,396 @@ window.emburnDraftStore = (() => {
   decorate();
 })();
 </script>
+<script id="pfPrintScript">
+/* Druk: kontrola przed eksportem (preflight), PDF produkcyjny ze znacznikami cięcia i wykrojnikiem w kolorach dodatkowych, strona specyfikacji. */
+(() => {
+  const api = window.emburnEditor, exp = window.emburnExports;
+  if (!api || !exp) return;
+  const DPI = 300, PT = 72 / DPI, MM = DPI / 25.4;
+  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const ctxInfo = () => {
+    const w = api.getContext(), cover = w.product === 'filters' && document.body.dataset.filterKind !== 'papers';
+    return { ...w, cover, W: cover ? 2481 : 1960, H: cover ? 1612 : 1494, mask: cover ? 'assets/cover-mask.svg' : 'assets/bleed-mask.svg', dieline: cover ? 'assets/cover-dieline.svg' : 'assets/dieline-' + (w.side === 'front' ? 'awers' : 'rewers') + '.svg' };
+  };
+  const loadImg = src => new Promise(resolve => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => resolve(null); i.src = src; });
+  const imgCache = new Map(); const cachedImg = src => { if (!imgCache.has(src)) imgCache.set(src, loadImg(src)); return imgCache.get(src); };
+  const cms = async () => (await import('./assets/color-management.js')).colorManagement();
+  const hexRgb = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim()) || /^#?([0-9a-f]{3})$/i.exec(String(hex || '').trim()); if (!m) return null; let h = m[1]; if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+
+  /* granice spadu: prostokąt otaczający maskę */
+  const bleedCache = new Map();
+  async function bleedBox(c) {
+    if (bleedCache.has(c.mask)) return bleedCache.get(c.mask);
+    const img = await cachedImg(c.mask); let box = { x0: 0, y0: 0, x1: c.W, y1: c.H };
+    if (img) { const k = document.createElement('canvas'); k.width = c.W; k.height = c.H; const g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, c.W, c.H); const d = g.getImageData(0, 0, c.W, c.H).data; let x0 = c.W, y0 = c.H, x1 = -1, y1 = -1; for (let y = 0; y < c.H; y++) for (let x = 0; x < c.W; x++) if (d[(y * c.W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 >= x0) box = { x0, y0, x1: x1 + 1, y1: y1 + 1 }; }
+    bleedCache.set(c.mask, box); return box;
+  }
+
+  /* wykrojnik z SVG → polilinie w pikselach arkusza (próbkowanie krzywych, więc bez własnego parsera ścieżek) */
+  const dielineCache = new Map();
+  const spotOf = rgb => { const [r, g, b] = rgb; if (r > 190 && g < 80 && b < 80) return 'Wykrojnik'; if (b > 170 && r < 80) return 'Bigowanie'; if (r > 120 && r < 170 && g < 110 && b > 120 && b < 180) return 'Falcowanie'; if (r > 220 && g > 110 && g < 180 && b < 60) return 'Spad'; return 'Pomocnicze'; };
+  async function loadDieline(c) {
+    if (dielineCache.has(c.dieline)) return dielineCache.get(c.dieline);
+    const text = await (await fetch(c.dieline)).text(), doc = new DOMParser().parseFromString(text, 'image/svg+xml'), svg = document.importNode(doc.documentElement, true), vb = svg.viewBox.baseVal;
+    svg.setAttribute('width', vb.width); svg.setAttribute('height', vb.height);
+    const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none'; host.append(svg); document.body.append(host);
+    const u = c.W / vb.width, step = 1.2 / u, strokes = [], inverse = svg.getScreenCTM().inverse();
+    try {
+      svg.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse').forEach(el => {
+        if (el.closest('defs,clipPath,mask')) return;
+        const st = getComputedStyle(el); if (!st.stroke || st.stroke === 'none') return;
+        const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(st.stroke); if (!m) return; const rgb = [+m[1], +m[2], +m[3]];
+        const matrix = inverse.multiply(el.getScreenCTM()), total = el.getTotalLength(); if (!(total > 0)) return;
+        const lines = []; let current = [], previous = null;
+        const n = Math.max(2, Math.ceil(total / step));
+        for (let i = 0; i <= n; i++) { const p = el.getPointAtLength(Math.min(total, i * total / n)).matrixTransform(matrix), q = [p.x * u, p.y * u]; if (previous && Math.hypot(q[0] - previous[0], q[1] - previous[1]) > step * 3 + 1) { if (current.length > 1) lines.push(current); current = []; } current.push(q); previous = q; }
+        if (current.length > 1) lines.push(current);
+        const dash = (st.strokeDasharray && st.strokeDasharray !== 'none' ? st.strokeDasharray.split(/[ ,]+/).map(parseFloat).filter(Number.isFinite) : []).map(v => v * u);
+        strokes.push({ spot: spotOf(rgb), width: (parseFloat(st.strokeWidth) || 0.5) * u, dash, lines });
+      });
+    } finally { host.remove(); }
+    const box = spot => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; strokes.filter(s => s.spot === spot).forEach(s => s.lines.forEach(l => l.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }))); return x1 > x0 ? { x0, y0, x1, y1 } : null; };
+    const result = { strokes, cut: box('Wykrojnik') }; dielineCache.set(c.dieline, result); return result;
+  }
+
+  /* ---------- kontrola przed drukiem ---------- */
+  const backgroundKey = c => (c.product === 'filters' && !c.cover) ? 'filters_papers' : c.product;
+  function textBox(o, size, scale) {
+    const k = document.createElement('canvas').getContext('2d'); k.font = '800 ' + size + 'px "' + String(o.fontFamily || 'Arial').replace(/["\\]/g, '') + '"';
+    const rows = String(o.text || '').split(/\r?\n/), w = Math.max(...rows.map(r => k.measureText(r).width + Math.max(0, r.length - 1) * (Number(o.letterSpacing) || 0))) * scale, h = rows.length * size * 1.05 * scale; return { w, h };
+  }
+  async function preflight(full = false) {
+    const c = ctxInfo(), state = api.getState(), list = state[c.product]?.[c.side] || [], issues = [], add = (level, text) => issues.push({ level, text });
+    const bleed = await bleedBox(c), diel = await loadDieline(c).catch(() => null), cut = diel?.cut, safe = 3 * MM, visible = list.filter(o => !o.hidden), hidden = list.length - visible.length;
+    const backgrounds = read('emburn-bletki-backgrounds', {}), bg = backgrounds?.[backgroundKey(c)]?.[c.side] || '#ffffff';
+    if (!visible.length && bg.toLowerCase() === '#ffffff') add('warn', 'Strona jest pusta: brak elementów i tła.');
+    if (hidden) add('info', hidden + ' ukryt' + (hidden === 1 ? 'y element nie trafi' : 'e elementy nie trafią') + ' do druku.');
+    const colors = new Map(); colors.set(bg, 'tło');
+    for (const o of visible) {
+      const s = (o.scale || 100) / 100, label = o.isProjectArtwork ? 'Projekt wykrojnika' : (o.type === 'text' ? 'Tekst „' + String(o.text || '').replace(/\s+/g, ' ').slice(0, 18) + '”' : 'Logo');
+      let wp = o.w / 100 * c.W * s, hp = o.h / 100 * c.H * s;
+      if (o.type === 'text') { const t = textBox(o, c.W * .02, s); wp = Math.min(wp, t.w + 8); hp = Math.min(hp, t.h + 4); if (o.color) colors.set(o.color, 'tekst'); if (o.textBox && o.boxColor) colors.set(o.boxColor, 'pole tekstu'); const pt = c.W * .02 * s * PT; if (pt < 6) add('warn', label + ': bardzo mały tekst (ok. ' + pt.toFixed(1) + ' pt), może być nieczytelny po wydruku.'); }
+      const th = (o.rotate || 0) * Math.PI / 180, cs = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th)), bw = wp * cs + hp * sn, bh = wp * sn + hp * cs, cx = (o.x + o.w / 2) / 100 * c.W, cy = (o.y + o.h / 2) / 100 * c.H, L = cx - bw / 2, R = cx + bw / 2, T = cy - bh / 2, B = cy + bh / 2;
+      if (o.type === 'logo' && o.src && !o.vector && !(o.isProjectArtwork && o.pdfMeta)) {
+        const img = await cachedImg(o.src); if (img) { const inches = (o.w / 100 * c.W * s) / DPI, dpi = img.naturalWidth / inches; if (dpi < 150) add('error', label + ': rozdzielczość tylko ' + Math.round(dpi) + ' dpi (potrzeba min. 300). Grafika będzie rozmyta.'); else if (dpi < 250) add('warn', label + ': rozdzielczość ' + Math.round(dpi) + ' dpi, zalecane 300 dpi.'); }
+      }
+      if (o.isProjectArtwork) continue;
+      if (R < bleed.x0 || L > bleed.x1 || B < bleed.y0 || T > bleed.y1) add('error', label + ': leży całkowicie poza obszarem druku i zostanie obcięty.');
+      else if (L < bleed.x0 - 1 || R > bleed.x1 + 1 || T < bleed.y0 - 1 || B > bleed.y1 + 1) add('warn', label + ': wystaje poza spad i zostanie przycięty.');
+      else if (cut && (L < cut.x0 + safe || R > cut.x1 - safe || T < cut.y0 + safe || B > cut.y1 - safe)) add('warn', label + ': mniej niż 3 mm od linii cięcia (ryzyko ucięcia przy gilotynie).');
+    }
+    if (full) {
+      const m = await cms(), probe = [...colors.keys()];
+      for (const hex of probe) { const rgb = hexRgb(hex); if (!rgb) continue; const back = m.toRgb(m.toCmyk(Uint8Array.from(rgb))), d = Math.max(...rgb.map((v, i) => Math.abs(v - back[i]))); if (d > 16) add('warn', 'Kolor ' + hex.toUpperCase() + ' (' + colors.get(hex) + ') jest poza gamą druku ISO Coated v2, na papierze będzie mniej nasycony.'); }
+      try {
+        const canvas = await exp.renderExportCanvas(), cmyk = await exp.cmykBytes(canvas); let over = 0, max = 0; const limit = 3.3 * 255;
+        for (let i = 0; i < cmyk.length; i += 4) { const t = cmyk[i] + cmyk[i + 1] + cmyk[i + 2] + cmyk[i + 3]; if (t > max) max = t; if (t > limit) over++; }
+        const share = over / (cmyk.length / 4) * 100, tac = Math.round(max / 255 * 100);
+        if (share > 0.5) add('warn', 'Pokrycie farbą powyżej 330% na ' + share.toFixed(1) + '% powierzchni (maks. ' + tac + '%). Ryzyko odbijania farby, skonsultuj z drukarnią.');
+        else add('info', 'Maksymalne pokrycie farbą: ' + tac + '% (limit ISO Coated v2: 330%).');
+        issues.tac = tac;
+      } catch (error) { console.warn('Pokrycie farbą:', error); }
+    }
+    issues.colors = colors; issues.context = c; return issues;
+  }
+
+  /* ---------- PDF produkcyjny ---------- */
+  const enc = new TextEncoder(), bytes = s => enc.encode(s), join = chunks => { const out = new Uint8Array(chunks.reduce((n, a) => n + a.length, 0)); let at = 0; chunks.forEach(a => { out.set(a, at); at += a.length; }); return out; };
+  async function deflate(data) { if (!('CompressionStream' in window)) return { data, filter: '' }; const s = new CompressionStream('deflate'), w = s.writable.getWriter(); w.write(data); w.close(); return { data: new Uint8Array(await new Response(s.readable).arrayBuffer()), filter: ' /Filter /FlateDecode' }; }
+  function writePdf(objects, root) {
+    const header = join([bytes('%PDF-1.5\n%'), new Uint8Array([255, 255, 255, 255]), bytes('\n')]), chunks = [header], offsets = []; let pos = header.length;
+    objects.forEach((body, i) => { offsets[i + 1] = pos; const a = bytes((i + 1) + ' 0 obj\n'), z = bytes('\nendobj\n'); chunks.push(a, body, z); pos += a.length + body.length + z.length; });
+    let table = 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n'; for (let i = 1; i <= objects.length; i++) table += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    chunks.push(bytes(table + 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root ' + root + ' 0 R >>\nstartxref\n' + pos + '\n%%EOF')); return new Blob([join(chunks)], { type: 'application/pdf' });
+  }
+  const f3 = n => (Math.round(n * 1000) / 1000).toString();
+  const SPOT_CMYK = { Wykrojnik: [0, 1, 0, 0], Bigowanie: [1, 0, 0, 0], Falcowanie: [0.6, 0.9, 0, 0], Pomocnicze: [0, 0, 0, 0.6] };
+  async function buildPrintPdf() {
+    const c = ctxInfo(), canvas = await exp.renderExportCanvas(), bleed = await bleedBox(c), diel = await loadDieline(c), cmyk = await exp.cmykBytes(canvas), m = await cms();
+    const bx = canvas.width === bleed.x1 - bleed.x0 ? bleed.x0 : 0, by = canvas.height === bleed.y1 - bleed.y0 ? bleed.y0 : 0;
+    const M = 20, iw = canvas.width * PT, ih = canvas.height * PT, pw = iw + 2 * M, ph = ih + 2 * M, X = px => M + (px - bx) * PT, Y = py => M + ih - (py - by) * PT;
+    const image = await deflate(cmyk), objects = [], add = body => { objects.push(typeof body === 'string' ? bytes(body) : body); return objects.length; };
+    const spots = [...new Set(diel.strokes.map(s => s.spot).filter(s => s !== 'Spad'))];
+    const catalog = add(''), pages = add(''), page = add(''), contents = add(''), imageObj = add(''), iccObj = add(''), gsObj = add('<< /Type /ExtGState /OP true /op true /OPM 1 >>');
+    const csObj = {}, ocObj = {}; spots.forEach(s => { csObj[s] = add('[/Separation /' + s + ' /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [' + SPOT_CMYK[s].join(' ') + '] /N 1 >>]'); ocObj[s] = add('<< /Type /OCG /Name (' + s + ') >>'); });
+    const markOc = add('<< /Type /OCG /Name (Znaczniki) >>');
+    let s = 'q ' + f3(iw) + ' 0 0 ' + f3(ih) + ' ' + M + ' ' + M + ' cm /Im0 Do Q\n';
+    spots.forEach(name => {
+      s += '/OC /oc' + ocObj[name] + ' BDC\nq\n/GS0 gs\n/CS' + csObj[name] + ' CS 1 SCN\n1 j 1 J\n';
+      diel.strokes.filter(st => st.spot === name).forEach(st => { s += f3(st.width * PT) + ' w [' + st.dash.map(v => f3(v * PT)).join(' ') + '] 0 d\n'; st.lines.forEach(line => { s += line.map(([x, y], i) => f3(X(x)) + ' ' + f3(Y(y)) + (i ? ' l' : ' m')).join('\n') + '\nS\n'; }); });
+      s += 'Q\nEMC\n';
+    });
+    let trim = [M, M, M + iw, M + ih];
+    if (diel.cut) {
+      trim = [X(diel.cut.x0), Y(diel.cut.y1), X(diel.cut.x1), Y(diel.cut.y0)];
+      const [tl, tb, tr, tt] = trim, gap = 2, len = 9, L = M, R = M + iw, B = M, T = M + ih; let k = '';
+      [[tl, tb], [tr, tb], [tl, tt], [tr, tt]].forEach(([x, y]) => {
+        const hx = x <= (tl + tr) / 2 ? [L - gap, L - gap - len] : [R + gap, R + gap + len], vy = y <= (tb + tt) / 2 ? [B - gap, B - gap - len] : [T + gap, T + gap + len];
+        k += f3(hx[0]) + ' ' + f3(y) + ' m ' + f3(hx[1]) + ' ' + f3(y) + ' l S\n' + f3(x) + ' ' + f3(vy[0]) + ' m ' + f3(x) + ' ' + f3(vy[1]) + ' l S\n';
+      });
+      s += '/OC /oc' + markOc + ' BDC\nq 1 1 1 1 K 0.25 w\n' + k + 'Q\nEMC\n';
+    }
+    const body = bytes(s);
+    objects[catalog - 1] = bytes('<< /Type /Catalog /Pages ' + pages + ' 0 R /OCProperties << /OCGs [' + [...spots.map(n => ocObj[n] + ' 0 R'), markOc + ' 0 R'].join(' ') + '] /D << /Order [' + [...spots.map(n => ocObj[n] + ' 0 R'), markOc + ' 0 R'].join(' ') + '] /ON [' + [...spots.map(n => ocObj[n] + ' 0 R'), markOc + ' 0 R'].join(' ') + '] >> >> >>');
+    objects[pages - 1] = bytes('<< /Type /Pages /Kids [' + page + ' 0 R] /Count 1 >>');
+    objects[page - 1] = bytes('<< /Type /Page /Parent ' + pages + ' 0 R /MediaBox [0 0 ' + f3(pw) + ' ' + f3(ph) + '] /BleedBox [' + [M, M, M + iw, M + ih].map(f3).join(' ') + '] /TrimBox [' + trim.map(f3).join(' ') + '] /Resources << /XObject << /Im0 ' + imageObj + ' 0 R >> /ExtGState << /GS0 ' + gsObj + ' 0 R >> /ColorSpace << ' + spots.map(n => '/CS' + csObj[n] + ' ' + csObj[n] + ' 0 R').join(' ') + ' >> /Properties << ' + [...spots.map(n => '/oc' + ocObj[n] + ' ' + ocObj[n] + ' 0 R'), '/oc' + markOc + ' ' + markOc + ' 0 R'].join(' ') + ' >> >> /Contents ' + contents + ' 0 R >>');
+    objects[contents - 1] = join([bytes('<< /Length ' + body.length + ' >>\nstream\n'), body, bytes('\nendstream')]);
+    objects[imageObj - 1] = join([bytes('<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height + ' /ColorSpace [/ICCBased ' + iccObj + ' 0 R] /BitsPerComponent 8' + image.filter + ' /Length ' + image.data.length + ' >>\nstream\n'), image.data, bytes('\nendstream')]);
+    objects[iccObj - 1] = join([bytes('<< /N 4 /Alternate /DeviceCMYK /Length ' + m.icc.length + ' >>\nstream\n'), m.icc, bytes('\nendstream')]);
+    const result = writePdf(objects, catalog); result.trimMm = diel.cut ? [(diel.cut.x1 - diel.cut.x0) / MM, (diel.cut.y1 - diel.cut.y0) / MM] : null; result.bleedMm = [canvas.width / MM, canvas.height / MM]; result.spots = spots; return result;
+  }
+
+  /* ---------- strona specyfikacji (A4, obraz JPEG osadzony w PDF) ---------- */
+  async function buildSpecPdf() {
+    const c = ctxInfo(), issues = await preflight(true), canvas = await exp.renderExportCanvas(), diel = await loadDieline(c), m = await cms();
+    const W = 1240, H = 1754, k = document.createElement('canvas'); k.width = W; k.height = H; const g = k.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#12233c'; g.textBaseline = 'top';
+    const F = (size, weight = 500) => g.font = weight + ' ' + size + 'px "Segoe UI",system-ui,Arial,sans-serif';
+    let y = 70; F(40, 800); g.fillText('Specyfikacja do druku', 70, y); y += 56; F(22); g.fillStyle = '#637891'; g.fillText('PaperForge Studio · ' + new Date().toLocaleString('pl-PL'), 70, y); y += 50;
+    const kind = c.product === 'plain' ? 'Bletka bez filtra' : (c.cover ? 'Bletka z filtrem: okładka' : 'Bletka z filtrem: bletki'), project = localStorage.getItem('emburn-bletki-project-name') || 'Projekt bez nazwy';
+    const row = (label, value) => { F(22, 700); g.fillStyle = '#12233c'; g.fillText(label, 70, y); F(22); g.fillStyle = '#1d3552'; g.fillText(value, 420, y); y += 38; };
+    const trim = diel.cut ? ((diel.cut.x1 - diel.cut.x0) / MM).toFixed(1) + ' × ' + ((diel.cut.y1 - diel.cut.y0) / MM).toFixed(1) + ' mm' : 'brak danych', bleedSize = (canvas.width / MM).toFixed(1) + ' × ' + (canvas.height / MM).toFixed(1) + ' mm';
+    row('Projekt', project); row('Produkt', kind); row('Strona', c.side === 'front' ? 'awers' : 'rewers'); row('Format netto (cięcie)', trim); row('Format ze spadem', bleedSize); row('Rozdzielczość', DPI + ' dpi, ' + canvas.width + ' × ' + canvas.height + ' px'); row('Profil kolorów', 'ISO Coated v2 (ECI), CMYK, intencja względna + BPC'); if (issues.tac) row('Maks. pokrycie farbą', issues.tac + '% (limit 330%)');
+    y += 14; F(26, 800); g.fillText('Kolory projektu', 70, y); y += 42;
+    for (const [hex, role] of issues.colors) { const rgb = hexRgb(hex); if (!rgb) continue; const cm = m.toCmyk(Uint8Array.from(rgb)); g.fillStyle = hex; g.fillRect(70, y, 46, 30); g.strokeStyle = '#c9d8e7'; g.strokeRect(70, y, 46, 30); g.fillStyle = '#1d3552'; F(21); g.fillText(hex.toUpperCase() + ' (' + role + ')  →  C ' + Math.round(cm[0] / 2.55) + '  M ' + Math.round(cm[1] / 2.55) + '  Y ' + Math.round(cm[2] / 2.55) + '  K ' + Math.round(cm[3] / 2.55), 134, y + 3); y += 42; }
+    const finishes = new Set(); (api.getState()[c.product]?.[c.side] || []).forEach(o => { if (!o.hidden && o.finish) finishes.add(o.finish); });
+    y += 14; F(26, 800); g.fillStyle = '#12233c'; g.fillText('Wykonczenia i kolory dodatkowe w PDF'.replace('Wykonczenia', 'Wykończenia'), 70, y); y += 42; F(21); g.fillStyle = '#1d3552';
+    const spotText = { Wykrojnik: 'Wykrojnik (linia cięcia), kolor dodatkowy, nadruk', Bigowanie: 'Bigowanie, kolor dodatkowy, nadruk', Falcowanie: 'Falcowanie, kolor dodatkowy, nadruk', Pomocnicze: 'Linie pomocnicze' };
+    diel.strokes.map(s => s.spot).filter((v, i, a) => a.indexOf(v) === i && v !== 'Spad').forEach(s => { g.fillText('• ' + spotText[s], 70, y); y += 32; });
+    g.fillText('• Znaczniki cięcia na osobnej warstwie „Znaczniki”', 70, y); y += 32; [...finishes].forEach(f => { g.fillText('• Wykończenie: ' + ({ foil: 'folia', uv: 'lakier UV wybiórczy', emboss: 'tłoczenie' }[f] || f), 70, y); y += 32; });
+    y += 14; F(26, 800); g.fillStyle = '#12233c'; g.fillText('Kontrola przed drukiem', 70, y); y += 42; F(21);
+    const real = issues.filter(i => i.level !== 'info'); if (!real.length) { g.fillStyle = '#1d7a46'; g.fillText('✓ Nie wykryto problemów.', 70, y); y += 34; }
+    real.slice(0, 8).forEach(i => { g.fillStyle = i.level === 'error' ? '#c0262d' : '#9a6700'; g.fillText((i.level === 'error' ? '✕ ' : '⚠ ') + i.text.slice(0, 96), 70, y); y += 32; });
+    const th = 520, tw = Math.round(canvas.width * th / canvas.height), maxW = W - 140, scale = Math.min(1, maxW / tw), dw = Math.round(tw * scale), dh = Math.round(th * scale), ty = Math.min(y + 24, H - dh - 90);
+    g.strokeStyle = '#c9d8e7'; g.strokeRect(69, ty - 1, dw + 2, dh + 2); g.drawImage(canvas, 70, ty, dw, dh);
+    const url = k.toDataURL('image/jpeg', 0.92), bin = atob(url.split(',')[1]), jpg = Uint8Array.from(bin, ch => ch.charCodeAt(0)), pageW = 595.28, pageH = 841.89;
+    const objects = [bytes('<< /Type /Catalog /Pages 2 0 R >>'), bytes('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'), bytes('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH + '] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>'), join([bytes('<< /Length 40 >>\nstream\n'), bytes('q ' + pageW + ' 0 0 ' + pageH + ' 0 0 cm /Im0 Do Q'), bytes('\nendstream')]), join([bytes('<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n'), jpg, bytes('\nendstream')])];
+    objects[3] = join([bytes('<< /Length ' + ('q ' + pageW + ' 0 0 ' + pageH + ' 0 0 cm /Im0 Do Q').length + ' >>\nstream\n'), bytes('q ' + pageW + ' 0 0 ' + pageH + ' 0 0 cm /Im0 Do Q'), bytes('\nendstream')]);
+    return writePdf(objects, 1);
+  }
+
+  /* ---------- panel „Kontrola przed drukiem” ---------- */
+  const panel = document.createElement('section'); panel.className = 'group utility-panel';
+  panel.innerHTML = '<h3>Kontrola przed drukiem</h3><button id="runPreflight" class="compact-button primary-compact" type="button">Sprawdź projekt</button><div id="preflightResult" class="preflight-result" aria-live="polite"></div><button id="downloadPrintPdf" class="compact-button" type="button">Pobierz PDF do druku (znaczniki + wykrojnik)</button><button id="downloadSpecPdf" class="compact-button" type="button">Pobierz specyfikację (PDF)</button><p class="zip-note">PDF CMYK ze spadem, znacznikami cięcia i wykrojnikiem w kolorach dodatkowych (warstwy do wyłączenia). Sprawdza bieżącą stronę.</p>';
+  const style = document.createElement('style'); style.textContent = '.preflight-result{display:grid;gap:5px;margin:8px 0;font-size:12px}.pf-issue{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:6px 8px;border-radius:7px;line-height:1.35}.pf-issue.error{background:#fdecee;color:#8f1d24}.pf-issue.warn{background:#fff6dd;color:#765000}.pf-issue.info{background:#eef4fb;color:#1d3552}.pf-issue.ok{background:#e8f6ee;color:#17623a;font-weight:700}.pf-sum{font-weight:800;font-size:12px;color:#12233c}'; document.head.append(style);
+  const anchor = document.querySelector('#downloadPackage')?.closest('.group') || document.querySelector('.background-studio') || document.querySelector('.upload').closest('.group'); anchor.before(panel);
+  const result = panel.querySelector('#preflightResult'), icons = { error: '✕', warn: '⚠', info: 'ℹ', ok: '✓' };
+  function show(issues) {
+    const e = issues.filter(i => i.level === 'error').length, w = issues.filter(i => i.level === 'warn').length;
+    result.innerHTML = '<div class="pf-sum">' + (e || w ? [e && e + ' ' + (e === 1 ? 'błąd' : e < 5 ? 'błędy' : 'błędów'), w && w + ' ' + (w === 1 ? 'ostrzeżenie' : w < 5 ? 'ostrzeżenia' : 'ostrzeżeń')].filter(Boolean).join(' · ') : 'Gotowe do druku') + '</div>' + (e || w ? '' : '<div class="pf-issue ok"><span>✓</span><span>Nie wykryto problemów.</span></div>') + issues.map(i => '<div class="pf-issue ' + i.level + '"><span>' + icons[i.level] + '</span><span>' + i.text.replace(/[<>&]/g, '') + '</span></div>').join('');
+  }
+  const status = t => { document.querySelector('#saveStatus').textContent = t; };
+  const download = (blob, name) => { const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; a.style.display = 'none'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+  const busy = async (button, label, fn) => { button.disabled = true; const t = button.textContent; button.textContent = label; try { await fn(); } catch (error) { console.error(error); status('Nie udało się wykonać operacji'); alert('Nie udało się wykonać operacji: ' + (error.message || error)); } finally { button.disabled = false; button.textContent = t; } };
+  panel.querySelector('#runPreflight').onclick = e => busy(e.currentTarget, 'Sprawdzam…', async () => show(await preflight(true)));
+  panel.querySelector('#downloadPrintPdf').onclick = e => busy(e.currentTarget, 'Tworzę PDF…', async () => { download(await buildPrintPdf(), exp.name() + '-DRUK.pdf'); status('Pobrano PDF do druku'); });
+  panel.querySelector('#downloadSpecPdf').onclick = e => busy(e.currentTarget, 'Tworzę specyfikację…', async () => { download(await buildSpecPdf(), exp.name() + '-specyfikacja.pdf'); status('Pobrano specyfikację'); });
+  /* przed eksportem sprawdzamy projekt; przy błędach pytamy o potwierdzenie */
+  const guarded = [...document.querySelectorAll('button')].filter(b => b.id === 'downloadPackage' || /^Pobierz (PDF|TIFF) · CMYK$/.test(b.textContent.trim()));
+  guarded.forEach(b => b.addEventListener('click', async e => {
+    if (b.dataset.pfOk) { delete b.dataset.pfOk; return; }
+    e.stopImmediatePropagation(); e.preventDefault();
+    let go = true; try { const issues = await preflight(false), errors = issues.filter(i => i.level === 'error'); if (errors.length) { show(issues); go = confirm('Kontrola przed drukiem wykryła ' + errors.length + ' ' + (errors.length === 1 ? 'błąd' : errors.length < 5 ? 'błędy' : 'błędów') + ':\n\n• ' + errors.map(i => i.text).slice(0, 5).join('\n• ') + '\n\nPobrać mimo to?'); } } catch (error) { console.warn('Kontrola przed eksportem:', error); }
+    if (go) { b.dataset.pfOk = '1'; b.click(); }
+  }, true));
+  window.emburnPrint = { preflight, buildPrintPdf, buildSpecPdf, loadDieline };
+})();
+</script>
+<script src="assets/vendor/qr/qrcode.js"></script>
+<style id="pfDesignStyle">
+.pf-design summary{cursor:pointer;font-weight:600;padding:6px 0;list-style:none}.pf-design summary::before{content:"▸ ";color:var(--purple)}.pf-design details[open]>summary::before{content:"▾ "}
+.pf-design details{border-top:1px solid var(--line);padding:2px 0}.pf-design details:first-of-type{border-top:0}
+.pf-design .pf-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pf-design .pf-row button{flex:1 1 auto}
+.pf-design label.pf-l{display:block;font-size:12px;color:var(--muted);margin:6px 0 2px}.pf-design input[type=text],.pf-design input[type=number]{width:100%}
+.pf-design input[type=range]{width:100%}.pf-design small{color:var(--muted);display:block;margin-top:4px}
+.pf-sw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pf-sw button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);padding:0;cursor:pointer}
+.pf-design .pf-special{background:#f6f3ff;border-radius:8px;padding:8px;margin-top:8px}
+</style>
+<script id="pfDesignScript">
+(() => {
+  const api = window.emburnEditor; if (!api) return;
+  const $ = (s, r = document) => r.querySelector(s), artboard = $('#artboard');
+  const MM = 300 / 25.4;
+  const setStatus = t => { const el = $('#saveStatus'); if (el) el.textContent = t; };
+  const dims = () => { const w = api.getContext(), cover = w.product === 'filters' && document.body.dataset.filterKind !== 'papers'; return { W: cover ? 2481 : 1960, H: cover ? 1612 : 1494 }; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toUrl = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const hex = v => /^#[0-9a-f]{6}$/i.test(v) ? v : '#18243d';
+
+  /* ---------- generatory SVG ---------- */
+  function shapeSvg(p) {
+    const W = 1000, H = Math.max(10, Math.round(1000 * p.ratio)), sw = p.stroke ? p.strokeW : 0, h = sw / 2;
+    const fill = p.fill === 'none' ? 'none' : hex(p.fill), st = p.stroke ? `stroke="${hex(p.strokeColor)}" stroke-width="${sw}"` : '';
+    let body;
+    if (p.shape === 'ellipse') body = `<ellipse cx="${W / 2}" cy="${H / 2}" rx="${W / 2 - h}" ry="${H / 2 - h}" fill="${fill}" ${st}/>`;
+    else if (p.shape === 'line') body = `<line x1="${h}" y1="${H / 2}" x2="${W - h}" y2="${H / 2}" stroke="${hex(p.strokeColor)}" stroke-width="${Math.max(sw, 4)}" stroke-linecap="round"/>`;
+    else body = `<rect x="${h}" y="${h}" width="${W - sw}" height="${H - sw}" rx="${p.shape === 'rounded' ? Math.min(p.radius, H / 2) : 0}" fill="${fill}" ${st}/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
+  }
+  function qrSvg(p) {
+    const qr = qrcode(0, p.ecc || 'M'); qr.addData(p.text || ' '); qr.make();
+    const n = qr.getModuleCount(), q = 4, N = n + 2 * q, S = 20; let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${(c + q) * S} ${(r + q) * S}h${S}v${S}h-${S}z`;
+    const bg = p.transparent ? '' : `<rect width="${N * S}" height="${N * S}" fill="${hex(p.light)}"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${N * S}" height="${N * S}" viewBox="0 0 ${N * S} ${N * S}" shape-rendering="crispEdges">${bg}<path d="${d}" fill="${hex(p.dark)}"/></svg>`;
+  }
+  const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+  const G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+  const R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+  const PAR = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+  const eanCheck = d12 => { let s = 0; for (let i = 0; i < 12; i++) s += +d12[i] * (i % 2 ? 3 : 1); return (10 - s % 10) % 10; };
+  function eanNormalize(v) { const d = String(v).replace(/\D/g, ''); if (d.length === 12) return d + eanCheck(d); if (d.length === 13) return d; return null; }
+  function eanSvg(p) {
+    const code = eanNormalize(p.code); if (!code) return null;
+    const par = PAR[+code[0]]; let bits = '101';
+    for (let i = 0; i < 6; i++) bits += (par[i] === 'L' ? L : G)[+code[i + 1]];
+    bits += '01010'; for (let i = 0; i < 6; i++) bits += R[+code[i + 7]]; bits += '101';
+    const m = 9, S = 10, W = (95 + 2 * m) * S, bh = 500, guardExtra = 50, H = bh + 120, ink = hex(p.dark);
+    let bars = ''; const guard = i => i < 3 || (i >= 45 && i < 50) || i >= 92;
+    for (let i = 0; i < 95; i++) if (bits[i] === '1') bars += `<rect x="${(i + m) * S}" y="40" width="${S}" height="${bh + (guard(i) ? guardExtra : 0)}"/>`;
+    const t = (x, s) => `<text x="${x}" y="${bh + 40 + guardExtra + 10}" font-family="Arial,Helvetica,sans-serif" font-size="80" text-anchor="middle" fill="${ink}">${s}</text>`;
+    const txt = t((m - 4) * S, code[0]) + t((m + 3 + 21) * S, code.slice(1, 7)) + t((m + 50 + 21) * S, code.slice(7));
+    const bg = p.transparent ? '' : '<rect width="100%" height="100%" fill="#fff"/>';
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + guardExtra}" viewBox="0 0 ${W} ${H + guardExtra}">${bg}<g fill="${ink}">${bars}</g>${txt}</svg>`;
+  }
+  const svgFor = o => o.kind === 'shape' ? shapeSvg(o.params) : o.kind === 'qr' ? qrSvg(o.params) : o.kind === 'ean13' ? eanSvg(o.params) : null;
+  const svgSize = svg => { const m = svg.match(/width="(\d+)" height="(\d+)"/); return { w: +m[1], h: +m[2] }; };
+
+  /* ---------- dodawanie / edycja ---------- */
+  function listOf(state) { const w = api.getContext(); return state[w.product][w.side]; }
+  function addSpecial(kind, params, mmW, name) {
+    const o = { kind, params, name }, svg = svgFor(o); if (!svg) return false;
+    const { W, H } = dims(), sz = svgSize(svg), wPx = mmW * MM, hPx = wPx * sz.h / sz.w;
+    const w = wPx / W * 100, h = hPx / H * 100;
+    const state = api.getState(), list = listOf(state), id = kind + '-' + Date.now();
+    list.push({ id, type: 'logo', src: toUrl(svg), vector: true, kind, params, name, x: Math.max(0, 50 - w / 2), y: Math.max(0, 50 - h / 2), w, h, scale: 100, rotate: 0, color: '#18243d' });
+    api.setState(state); setTimeout(() => artboard.querySelector(`.object[data-id="${id}"]`)?.click(), 60); return true;
+  }
+  function updateSpecial(id, fn) {
+    const state = api.getState(), list = listOf(state), o = list.find(x => x.id === id); if (!o || !o.kind) return;
+    fn(o); const svg = svgFor(o); if (!svg) return; const sz = svgSize(svg), old = o.w / o.h * 0 + 0;
+    o.h = o.w * (dims().W / dims().H) * sz.h / sz.w; // zachowaj proporcje przy zmianie wymiarów
+    o.src = toUrl(svg); api.setState(state); setTimeout(() => artboard.querySelector(`.object[data-id="${id}"]`)?.click(), 60);
+  }
+  const selected = () => { const id = $('.object.selected', artboard)?.dataset.id; if (!id) return null; const o = listOf(api.getState()).find(x => x.id === id); return o || null; };
+
+  /* ---------- panel ---------- */
+  const panel = document.createElement('section'); panel.className = 'group pf-design';
+  panel.innerHTML = `<h3>Narzędzia projektanta</h3>
+<details open><summary>Dodaj element</summary>
+ <div class="pf-row"><button class="compact-button" data-shape="rect">Prostokąt</button><button class="compact-button" data-shape="rounded">Zaokrąglony</button><button class="compact-button" data-shape="ellipse">Elipsa</button><button class="compact-button" data-shape="line">Linia</button></div>
+ <label class="pf-l">Kod QR — treść (link, tekst)</label><input class="input" type="text" id="pfQrText" placeholder="https://twoja-strona.pl">
+ <div class="pf-row"><button class="compact-button" id="pfAddQr">Dodaj kod QR</button></div>
+ <label class="pf-l">Kod EAN‑13 (12 lub 13 cyfr)</label><input class="input" type="text" id="pfEanText" placeholder="5901234123457" inputmode="numeric">
+ <div class="pf-row"><button class="compact-button" id="pfAddEan">Dodaj kod kreskowy</button></div><small id="pfDesignMsg"></small></details>
+<details><summary>Obraz (zaznaczone logo/grafika)</summary>
+ <label class="pf-l">Jasność <span id="pfBv">100</span>%</label><input type="range" id="pfBr" min="50" max="150" value="100">
+ <label class="pf-l">Kontrast <span id="pfCv">100</span>%</label><input type="range" id="pfCt" min="50" max="150" value="100">
+ <label class="pf-l">Nasycenie <span id="pfSv">100</span>%</label><input type="range" id="pfSa" min="0" max="200" value="100">
+ <label class="pf-l"><input type="checkbox" id="pfGray"> Skala szarości</label>
+ <div class="pf-row"><button class="compact-button primary-compact" id="pfApplyAdj">Zastosuj</button><button class="compact-button" id="pfRemoveWhite">Usuń białe tło</button><button class="compact-button" id="pfTrim">Przytnij puste marginesy</button><button class="compact-button" id="pfRestore">Przywróć oryginał</button></div>
+ <small>Zmiany są trwałe w projekcie; „Przywróć oryginał” cofa je do wgranego pliku.</small></details>
+<details><summary>Paleta marki</summary><div class="pf-sw" id="pfSwatches"></div>
+ <div class="pf-row"><input type="color" id="pfNewColor" value="#2457d6" style="width:44px;height:32px;padding:0"><button class="compact-button" id="pfAddColor">Dodaj do palety</button><button class="compact-button" id="pfPick" hidden>Pipeta</button></div>
+ <small>Kliknij kolor, aby nałożyć go na zaznaczony tekst lub kształt/kod. Prawy klik usuwa z palety.</small></details>
+<details><summary>Szablony układu</summary><div class="pf-row"><button class="compact-button" data-tpl="minimal">Minimal</button><button class="compact-button" data-tpl="qr">Etykieta z QR</button><button class="compact-button" data-tpl="ean">Kod kreskowy</button></div>
+ <small>Szablon zastępuje elementy na bieżącej stronie (grafika projektu wykrojnika zostaje). Można cofnąć w „Historii zmian”.</small></details>
+<div class="pf-special" id="pfSpecial" hidden></div>`;
+  const anchor = $('.background-studio') || $('#downloadPackage')?.closest('.group');
+  (anchor || $('.properties')).before(panel);
+  const msg = t => { $('#pfDesignMsg').textContent = t; };
+
+  panel.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => {
+    const s = b.dataset.shape;
+    addSpecial('shape', { shape: s, fill: s === 'line' ? 'none' : '#18243d', stroke: s === 'line', strokeColor: '#18243d', strokeW: s === 'line' ? 12 : 0, radius: 120, ratio: s === 'line' ? 0.02 : s === 'ellipse' ? 1 : 0.6 }, s === 'line' ? 40 : 25, { rect: 'Prostokąt', rounded: 'Prostokąt zaokrąglony', ellipse: 'Elipsa', line: 'Linia' }[s]);
+  });
+  $('#pfAddQr').onclick = () => { const t = $('#pfQrText').value.trim(); if (!t) { msg('Wpisz treść kodu QR.'); return; } msg(''); addSpecial('qr', { text: t, dark: '#000000', light: '#ffffff', transparent: false, ecc: 'M' }, 20, 'Kod QR'); };
+  $('#pfAddEan').onclick = () => { const c = eanNormalize($('#pfEanText').value); if (!c) { msg('EAN‑13 wymaga 12 lub 13 cyfr.'); return; } if ($('#pfEanText').value.replace(/\D/g, '').length === 13 && eanCheck(c.slice(0, 12)) !== +c[12]) { msg('Błędna cyfra kontrolna — poprawna to ' + eanCheck(c.slice(0, 12)) + '.'); return; } msg('Kod: ' + c); addSpecial('ean13', { code: c, dark: '#000000', transparent: false }, 37.3, 'EAN‑13'); };
+
+  /* ---------- edycja zaznaczonego elementu specjalnego ---------- */
+  const special = $('#pfSpecial');
+  function renderSpecial() {
+    const o = selected();
+    if (!o || !o.kind) { special.hidden = true; special.innerHTML = ''; return; }
+    special.hidden = false; const p = o.params;
+    let h = `<b>${esc(o.name || o.kind)}</b>`;
+    if (o.kind === 'qr') h += `<label class="pf-l">Treść</label><input type="text" class="input" data-k="text" value="${esc(p.text)}"><label class="pf-l">Kolor modułów</label><input type="color" data-k="dark" value="${hex(p.dark)}"><label class="pf-l">Tło</label><input type="color" data-k="light" value="${hex(p.light)}"><label class="pf-l"><input type="checkbox" data-k="transparent" ${p.transparent ? 'checked' : ''}> Przezroczyste tło</label><small>Zachowaj duży kontrast i cichą strefę — sprawdź kod telefonem przed drukiem.</small>`;
+    else if (o.kind === 'ean13') h += `<label class="pf-l">Kod</label><input type="text" class="input" data-k="code" value="${esc(p.code)}"><label class="pf-l">Kolor kresek</label><input type="color" data-k="dark" value="${hex(p.dark)}"><label class="pf-l"><input type="checkbox" data-k="transparent" ${p.transparent ? 'checked' : ''}> Przezroczyste tło</label><small>Czytelność skanera: ciemne kreski na jasnym tle; skala min. 80%.</small>`;
+    else { h += `<label class="pf-l">Wypełnienie</label><input type="color" data-k="fill" value="${p.fill === 'none' ? '#ffffff' : hex(p.fill)}"> <label><input type="checkbox" data-k="nofill" ${p.fill === 'none' ? 'checked' : ''}> brak</label><label class="pf-l"><input type="checkbox" data-k="stroke" ${p.stroke ? 'checked' : ''}> Obrys</label><input type="color" data-k="strokeColor" value="${hex(p.strokeColor)}"><label class="pf-l">Grubość obrysu</label><input type="range" data-k="strokeW" min="0" max="80" value="${p.strokeW}">`;
+      if (p.shape === 'rounded') h += `<label class="pf-l">Zaokrąglenie</label><input type="range" data-k="radius" min="0" max="400" value="${p.radius}">`;
+      if (p.shape === 'rect' || p.shape === 'rounded') h += `<label class="pf-l">Proporcje (wys./szer.)</label><input type="range" data-k="ratio" min="0.1" max="2" step="0.05" value="${p.ratio}">`; }
+    special.innerHTML = h;
+    special.querySelectorAll('[data-k]').forEach(inp => {
+      const handler = () => { const k = inp.dataset.k, id = o.id; updateSpecial(id, x => { const v = inp.type === 'checkbox' ? inp.checked : inp.type === 'range' || inp.type === 'number' ? +inp.value : inp.value;
+        if (k === 'nofill') x.params.fill = v ? 'none' : '#18243d'; else if (k === 'fill') x.params.fill = v; else if (k === 'code') { const c = eanNormalize(v); if (c) x.params.code = c; } else x.params[k] = v; }); };
+      inp.addEventListener(inp.type === 'range' || inp.type === 'color' || inp.type === 'checkbox' ? 'change' : 'change', handler);
+    });
+  }
+  new MutationObserver(() => { clearTimeout(renderSpecial.t); renderSpecial.t = setTimeout(() => { const id = $('.object.selected', artboard)?.dataset.id || ''; if (renderSpecial.last !== id) { renderSpecial.last = id; renderSpecial(); } }, 30); }).observe(artboard, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+  window.addEventListener('projectchange', () => { renderSpecial.last = null; });
+
+  /* ---------- korekta obrazu ---------- */
+  const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  async function withImage(fn) {
+    const o = selected(); if (!o || o.type !== 'logo' || !o.src || o.vector || o.isProjectArtwork) { setStatus('Zaznacz logo lub grafikę (nie projekt wykrojnika)'); return; }
+    const img = await loadImg(o.src); if (!img) return;
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true });
+    const out = await fn(c, g, img, o); if (!out) return;
+    const state = api.getState(), x = listOf(state).find(i => i.id === o.id); if (!x) return;
+    if (!x.origSrc) x.origSrc = x.src; x.src = out.src; if (out.hFactor) x.h = x.h * out.hFactor;
+    api.setState(state); setTimeout(() => artboard.querySelector(`.object[data-id="${o.id}"]`)?.click(), 60);
+  }
+  [['#pfBr', '#pfBv'], ['#pfCt', '#pfCv'], ['#pfSa', '#pfSv']].forEach(([a, b]) => $(a, panel).oninput = e => { $(b, panel).textContent = e.target.value; });
+  $('#pfApplyAdj').onclick = () => withImage((c, g, img) => {
+    g.filter = `brightness(${$('#pfBr').value}%) contrast(${$('#pfCt').value}%) saturate(${$('#pfSa').value}%) ${$('#pfGray').checked ? 'grayscale(100%)' : ''}`; g.drawImage(img, 0, 0);
+    ['#pfBr', '#pfCt', '#pfSa'].forEach(s => { $(s).value = 100; }); $('#pfBv').textContent = $('#pfCv').textContent = $('#pfSv').textContent = '100'; $('#pfGray').checked = false;
+    return { src: c.toDataURL('image/png') };
+  });
+  $('#pfRemoveWhite').onclick = () => withImage((c, g, img) => {
+    g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) { const m = Math.min(a[i], a[i + 1], a[i + 2]); if (m > 245) a[i + 3] = 0; else if (m > 215) a[i + 3] = Math.round(a[i + 3] * (245 - m) / 30); }
+    g.putImageData(d, 0, 0); return { src: c.toDataURL('image/png') };
+  });
+  $('#pfTrim').onclick = () => withImage((c, g, img) => {
+    g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const i = (y * c.width + x) * 4; if (d[i + 3] > 10 && !(d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    if (x1 < 0 || (x0 === 0 && y0 === 0 && x1 === c.width - 1 && y1 === c.height - 1)) { setStatus('Brak marginesów do przycięcia'); return null; }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, w, h);
+    return { src: o.toDataURL('image/png'), hFactor: (h / w) / (c.height / c.width) };
+  });
+  $('#pfRestore').onclick = () => { const o = selected(); if (!o?.origSrc) { setStatus('Brak zmian do cofnięcia'); return; } const state = api.getState(), x = listOf(state).find(i => i.id === o.id); x.src = x.origSrc; delete x.origSrc; api.setState(state); setTimeout(() => artboard.querySelector(`.object[data-id="${o.id}"]`)?.click(), 60); };
+
+  /* ---------- paleta marki ---------- */
+  const PKEY = 'paperforge-brand-palette'; const getPal = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || []; } catch { return []; } };
+  const setPal = p => { try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch {} drawPal(); };
+  function drawPal() { const box = $('#pfSwatches'); box.innerHTML = ''; getPal().forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.title = c; b.onclick = () => applyColor(c); b.oncontextmenu = e => { e.preventDefault(); setPal(getPal().filter(x => x !== c)); }; box.append(b); }); if (!getPal().length) box.innerHTML = '<small>Paleta jest pusta.</small>'; }
+  function applyColor(c) {
+    const o = selected(); if (!o) { setStatus('Zaznacz element, aby nałożyć kolor'); return; }
+    if (o.type === 'text') { const state = api.getState(), x = listOf(state).find(i => i.id === o.id); x.color = c; api.setState(state); setTimeout(() => artboard.querySelector(`.object[data-id="${o.id}"]`)?.click(), 60); }
+    else if (o.kind) updateSpecial(o.id, x => { if (x.kind === 'shape') { if (x.params.fill !== 'none') x.params.fill = c; else x.params.strokeColor = c; } else x.params.dark = c; });
+    else setStatus('Ten element nie ma jednego koloru do zmiany');
+  }
+  $('#pfAddColor').onclick = () => { const c = $('#pfNewColor').value.toLowerCase(), p = getPal(); if (!p.includes(c)) { p.push(c); setPal(p); } };
+  if ('EyeDropper' in window) { const b = $('#pfPick'); b.hidden = false; b.onclick = async () => { try { const r = await new EyeDropper().open(), p = getPal(), c = r.sRGBHex.toLowerCase(); if (!p.includes(c)) { p.push(c); setPal(p); } } catch {} }; }
+  drawPal();
+
+  /* ---------- szablony ---------- */
+  const T = (id, text, x, y, w, h, scale, color) => ({ id, type: 'text', text, x, y, w, h, scale, rotate: 0, color });
+  function applyTemplate(name) {
+    const state = api.getState(), list = listOf(state), keep = list.filter(o => o.isProjectArtwork), now = Date.now(), { W, H } = dims();
+    const col = '#18243d', mk = [];
+    const special = (kind, params, mmW, x, y, nm) => { const o = { kind, params }, svg = svgFor(o), sz = svgSize(svg), w = mmW * MM / W * 100, h = w * (W / H) * sz.h / sz.w; return { id: kind + '-' + now + '-' + mk.length, type: 'logo', src: toUrl(svg), vector: true, kind, params, name: nm, x: x - w / 2, y: y - h / 2, w, h, scale: 100, rotate: 0, color: col }; };
+    if (name === 'minimal') mk.push(T('tpl-a' + now, 'YOUR BRAND', 30, 38, 40, 10, 140, col), special('shape', { shape: 'line', fill: 'none', stroke: true, strokeColor: col, strokeW: 8, radius: 0, ratio: 0.02 }, 40, 50, 52, 'Linia'), T('tpl-b' + now, 'tagline / opis produktu', 33, 56, 34, 6, 80, col));
+    if (name === 'qr') mk.push(T('tpl-a' + now, 'YOUR BRAND', 14, 30, 40, 10, 140, col), T('tpl-b' + now, 'Zeskanuj i sprawdź', 14, 46, 34, 6, 80, col), special('qr', { text: 'https://example.com', dark: '#000000', light: '#ffffff', transparent: false, ecc: 'M' }, 22, 68, 50, 'Kod QR'));
+    if (name === 'ean') mk.push(T('tpl-a' + now, 'YOUR BRAND', 30, 22, 40, 10, 140, col), special('ean13', { code: eanNormalize('590123412345'), dark: '#000000', transparent: false }, 37.3, 50, 62, 'EAN‑13'));
+    list.length = 0; list.push(...keep, ...mk); api.setState(state); msg('Wstawiono szablon.');
+  }
+  panel.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { if (confirm('Szablon zastąpi elementy na tej stronie (poza grafiką projektu). Kontynuować?')) applyTemplate(b.dataset.tpl); });
+
+  window.emburnDesign = { addSpecial, eanNormalize, eanCheck, svgFor, applyTemplate };
+})();
+</script>
+
 <script src="assets/vendor/babylon/babylon-5.50.1.js"></script>
 <script src="assets/vendor/babylon/babylonjs-loaders-5.50.1.min.js"></script>
 <script src="assets/bigowanie.js"></script>
