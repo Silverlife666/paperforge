@@ -1528,4 +1528,46 @@ window.emburnDraftStore = (() => {
   window.emburnVersion = { get: () => version };
 })();
 </script>
+<style id="pfDockStyle">
+html,body{overflow-x:hidden}.app{grid-template-columns:190px minmax(0,1fr) 288px!important}.main,.properties,.products{min-width:0}
+.properties{overflow-x:hidden}.properties button,.properties .compact-button,.properties select,.properties input{max-width:100%}
+.properties button{white-space:normal;overflow-wrap:anywhere}.properties .layer-row{min-width:0;flex-wrap:wrap}.properties .layer-row>button:first-child,.properties .layer-row>span:first-child{min-width:110px;overflow-wrap:normal;word-break:normal}
+#pfDock{margin-top:14px;background:#fff;border:1px solid #cbd9e7;border-radius:14px;overflow:hidden}
+#pfDock .pf-tabs{display:flex;gap:4px;padding:8px 10px 0;background:#f3f7fb;border-bottom:1px solid var(--line);align-items:center}
+#pfDock .pf-tabs button{border:0;background:transparent;padding:9px 16px;border-radius:8px 8px 0 0;font-weight:600;color:var(--muted);cursor:pointer}
+#pfDock .pf-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 -2px 0 var(--purple) inset}
+#pfDock .pf-tabs .pf-fold{margin-left:auto;font-size:18px;padding:4px 12px}
+#pfDock .pf-pane{display:none;padding:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 22px;align-items:start}
+#pfDock .pf-pane.on{display:grid}#pfDock.pf-collapsed .pf-pane{display:none!important}
+#pfDock .group{border:0;margin:0 0 6px;padding-bottom:6px}
+#pfDock .pf-design{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 22px}
+#pfDock .pf-design>h3,#pfDock .pf-design>.pf-special{grid-column:1/-1}#pfDock .pf-design details{border:0}
+#pfDock .pf-design summary{pointer-events:none}#pfDock .pf-design summary::before{content:""}
+</style>
+<script id="pfDockScript">
+(() => {
+  const main = document.querySelector('.main'), editor = document.querySelector('#editor'); if (!main || !editor) return;
+  const dock = document.createElement('section'); dock.id = 'pfDock';
+  const defs = [
+    ['tools', '🛠 Narzędzia', ['Narzędzia projektanta', 'Wykończenie elementu']],
+    ['print', '🖨 Druk i eksport', ['Kontrola przed drukiem', 'Paczka produkcyjna', '#export']],
+    ['proj', '📁 Projekty i historia', ['Zapisane projekty', 'Historia zmian', 'Prowadnice i przyciąganie']]
+  ];
+  dock.innerHTML = '<div class="pf-tabs">' + defs.map((d, i) => `<button type="button" data-t="${d[0]}" class="${i ? '' : 'on'}">${d[1]}</button>`).join('') + '<button type="button" class="pf-fold" title="Zwiń / rozwiń">▾</button></div>' + defs.map((d, i) => `<div class="pf-pane ${i ? '' : 'on'}" data-p="${d[0]}"></div>`).join('');
+  editor.after(dock);
+  const tabs = dock.querySelectorAll('.pf-tabs [data-t]'), panes = dock.querySelectorAll('.pf-pane');
+  tabs.forEach(b => b.onclick = () => { dock.classList.remove('pf-collapsed'); tabs.forEach(x => x.classList.toggle('on', x === b)); panes.forEach(p => p.classList.toggle('on', p.dataset.p === b.dataset.t)); });
+  dock.querySelector('.pf-fold').onclick = () => dock.classList.toggle('pf-collapsed');
+  function fill() {
+    const groups = [...document.querySelectorAll('.properties .group')];
+    defs.forEach(d => d[2].forEach(key => {
+      const g = key[0] === '#' ? document.querySelector(key)?.closest('.group') : groups.find(x => x.querySelector('h3')?.textContent.trim() === key);
+      if (g && !dock.contains(g)) dock.querySelector(`[data-p="${d[0]}"]`).append(g);
+    }));
+    dock.querySelectorAll('.pf-design details').forEach(x => x.open = true);
+  }
+  fill(); setTimeout(fill, 400); setTimeout(fill, 1500);
+})();
+</script>
+
 </body></html>
