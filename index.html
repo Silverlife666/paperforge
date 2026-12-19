@@ -19,7 +19,8 @@
   const SUPABASE_URL = 'https://hjadatjvyrjexgmicggi.supabase.co';          // np. 'https://abcdxyz.supabase.co'
   const SUPABASE_ANON_KEY = 'sb_publishable_mZw_I5bNx_xuJb3jnX71eQ_iQdB8qCo';     // klucz „anon public”
   const ALLOWED_EMAILS = ['admin@forgepaper.pl'];        // np. ['ty@firma.pl']; puste = każde konto z Twojego projektu Supabase
-
+  const KEY = 'paperforge-auth';
+  const root = document.documentElement; root.classList.add('pf-locked');
   const base = String(SUPABASE_URL).replace(/\/+$/, ''), configured = /^https?:\/\//.test(base) && SUPABASE_ANON_KEY.length > 20;
   const headers = tok => ({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (tok || SUPABASE_ANON_KEY), 'Content-Type': 'application/json' });
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
@@ -1376,6 +1377,47 @@ window.emburnDraftStore = (() => {
   window.emburnDesign = { addSpecial, eanNormalize, eanCheck, svgFor, applyTemplate };
 })();
 </script>
+<script id="pfPresentScript">
+(() => {
+  const $ = (q, r = document) => r.querySelector(q), api = window.emburnEditor; if (!api) return;
+  const status = t => { const el = $('#saveStatus'); if (el) el.textContent = t; };
+  const st = document.createElement('style'); st.textContent = '.pf-rec{position:absolute;left:14px;top:62px;z-index:9;display:none;gap:6px;padding:6px;border:1px solid #b9cde3;border-radius:8px;background:#fffffff2}.editor.view-3d .pf-rec{display:flex}.pf-rec button{border:1px solid #174477;border-radius:6px;background:#fff;color:#174477;padding:6px 10px;cursor:pointer;font-weight:600}.pf-rec button:disabled{opacity:.6}';
+  document.head.append(st);
+  const editor = $('#editor') || $('.editor');
+  const box = document.createElement('div'); box.className = 'pf-rec';
+  box.innerHTML = '<button type="button" id="pfRecVideo" title="Nagraj pełny obrót produktu (WebM)">🎬 Nagraj obrót</button>';
+  editor.append(box);
+  $('#pfRecVideo').onclick = async () => {
+    const S = window.emburnScene; if (!S || !S.active) { status('Przejdź do podglądu 3D'); return; }
+    if (!window.MediaRecorder || !S.canvas.captureStream) { status('Ta przeglądarka nie nagrywa wideo z płótna'); return; }
+    const btn = $('#pfRecVideo'); btn.disabled = true;
+    const startAlpha = S.camera.alpha, dur = 6000, fps = 30, stream = S.canvas.captureStream(fps);
+    const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8e6 }), chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const done = new Promise(r => rec.onstop = r); rec.start();
+    const t0 = performance.now();
+    await new Promise(res => { const tick = () => { const k = Math.min(1, (performance.now() - t0) / dur); S.camera.alpha = startAlpha + k * Math.PI * 2; S.scene.render(); btn.textContent = '● Nagrywam ' + Math.round(k * 100) + '%'; k < 1 ? requestAnimationFrame(tick) : res(); }; tick(); });
+    rec.stop(); await done; S.camera.alpha = startAlpha; S.requestRender();
+    const blob = new Blob(chunks, { type: 'video/webm' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'paperforge-obrot-3d.webm'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    btn.disabled = false; btn.textContent = '🎬 Nagraj obrót'; status('Zapisano wideo obrotu (WebM)');
+  };
+
+  /* Wykończenia: znacznik przy elemencie, zapis w projekcie, trafia do specyfikacji PDF */
+  const panel = document.createElement('section'); panel.className = 'group';
+  panel.innerHTML = '<h3>Wykończenie elementu</h3><select id="pfFinish" class="input"><option value="">Brak (zwykły druk)</option><option value="foil">Folia (hot‑stamping)</option><option value="uv">Lakier UV wybiórczy</option><option value="emboss">Tłoczenie</option></select><small style="color:var(--muted);display:block;margin-top:4px">Zaznacz element na wykrojniku. Wykończenie trafia do specyfikacji PDF i jest oznaczone na elemencie; w podglądzie 3D nie jest symulowane.</small>';
+  ($('.pf-design') || $('.background-studio') || $('#downloadPackage')?.closest('.group')).before(panel);
+  const art = $('#artboard'), sel = $('#pfFinish');
+  const list = state => { const w = api.getContext(); return state[w.product][w.side]; };
+  const cur = () => { const id = $('.object.selected', art)?.dataset.id; return id ? list(api.getState()).find(o => o.id === id) : null; };
+  const mark = () => { const items = list(api.getState()); art.querySelectorAll('.object').forEach(el => { const o = items.find(i => i.id === el.dataset.id); if (o?.finish) el.setAttribute('data-pf-finish', o.finish); else el.removeAttribute('data-pf-finish'); }); };
+  const st2 = document.createElement('style'); st2.textContent = '.object[data-pf-finish]{outline:2px dashed #c98a00;outline-offset:2px}.object[data-pf-finish="uv"]{outline-color:#1d9bd1}.object[data-pf-finish="emboss"]{outline-color:#7a5cd6}'; document.head.append(st2);
+  const sync = () => { const o = cur(); sel.disabled = !o; sel.value = o?.finish || ''; mark(); };
+  new MutationObserver(() => { clearTimeout(sync.t); sync.t = setTimeout(sync, 30); }).observe(art, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+  sel.onchange = () => { const o = cur(); if (!o) return; const state = api.getState(), x = list(state).find(i => i.id === o.id); if (sel.value) x.finish = sel.value; else delete x.finish; api.setState(state); setTimeout(() => art.querySelector('.object[data-id="' + o.id + '"]')?.click(), 60); };
+  sync();
+})();
+</script>
 
 <script src="assets/vendor/babylon/babylon-5.50.1.js"></script>
 <script src="assets/vendor/babylon/babylonjs-loaders-5.50.1.min.js"></script>
@@ -1429,7 +1471,7 @@ window.emburnDraftStore = (() => {
   function schedule(now=false){clearTimeout(timer);timer=setTimeout(async()=>{queued=true;if(running)return;running=true;try{while(queued){queued=false;await sync()}}catch(error){console.error('Aktualizacja podglądu 3D:',error);status.textContent='Nie udało się przeliczyć podglądu 3D'}finally{running=false}},now?0:200)}
   document.addEventListener('paperforge-proof-change',()=>schedule(true));
   function update2d(){const art=$('#artboard'),note=$('.canvas-note'),cover=isSet()&&kind==='cover';art.style.aspectRatio=cover?'2481 / 1612':'1960 / 1494';art.style.setProperty('--mask',cover?"url('assets/cover-mask.svg')":"url('assets/bleed-mask.svg')");art.style.setProperty('--dieline',cover?"url('assets/cover-dieline.svg')":"url('assets/dieline-"+(side()==='front'?'awers':'rewers')+".svg')");note.textContent=cover?'Wykrojnik okładki — awers i rewers są projektowane oddzielnie.':'Wykrojnik '+(side()==='front'?'awersu':'rewersu')+' — linie są tylko pomocą w projekcie 2D.'}
-  const snapshot=document.createElement('button');snapshot.type='button';snapshot.className='snapshot-3d';snapshot.textContent='📷 Pobierz podgląd';snapshot.hidden=true;editor.append(snapshot);snapshot.onclick=()=>canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='paperforge-podglad-3d.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000)},'image/png');
+  window.emburnScene={scene,camera,engine,canvas,requestRender,get active(){return !canvas.hidden}};const snapshot=document.createElement('button');snapshot.type='button';snapshot.className='snapshot-3d';snapshot.textContent='📷 Pobierz podgląd';snapshot.hidden=true;editor.append(snapshot);snapshot.onclick=()=>canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='paperforge-podglad-3d.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000)},'image/png');
   const foldPanel=document.createElement('div');foldPanel.className='fold-panel';foldPanel.innerHTML='<button type="button" data-fold-toggle>Zamknij</button><label>Otwarcie <input type="range" min="0" max="1" step="0.005" value="1" data-fold-open></label><label>Klapka bletki <input type="range" min="1" max="18" step="0.5" value="18" data-fold-flap></label>';editor.append(foldPanel);
   const zoomControls=document.createElement('div');zoomControls.className='zoom-controls';zoomControls.innerHTML='<button type="button" data-zoom="in" aria-label="Przybliż">+</button><button type="button" data-zoom="out" aria-label="Oddal">−</button>';editor.append(zoomControls);
   zoomControls.onclick=event=>{const button=event.target.closest('[data-zoom]');if(!button)return;const factor=button.dataset.zoom==='in'?.82:1/.82;camera.radius=Math.min(camera.upperRadiusLimit,Math.max(camera.lowerRadiusLimit,camera.radius*factor));scene.render();requestRender()};
