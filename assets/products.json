@@ -1,0 +1,206 @@
+{
+  "_opis": "Konfiguracja produktów PaperForge. Dodaj wpis do 'produkty' (status 'w-przygotowaniu' → 'gotowy' po przygotowaniu modelu). Pliki modeli leżą w assets/.",
+  "_szablon": {
+    "id": "nowy-produkt",
+    "numer": 15,
+    "nazwa": "Nazwa",
+    "opis": "Krótki opis",
+    "status": "w-przygotowaniu",
+    "silnik": null,
+    "model": "assets/nazwa.glb",
+    "arkusz": "bletka",
+    "cena_kr": null
+  },
+  "arkusze": {
+    "bletka": {
+      "w": 1960,
+      "h": 1494,
+      "maska": "assets/bleed-mask.svg",
+      "wykrojnik": {
+        "front": "assets/dieline-awers.svg",
+        "back": "assets/dieline-rewers.svg"
+      }
+    },
+    "okladka": {
+      "w": 2481,
+      "h": 1612,
+      "maska": "assets/cover-mask.svg",
+      "wykrojnik": {
+        "front": "assets/cover-dieline.svg",
+        "back": "assets/cover-dieline.svg"
+      }
+    },
+    "rolls_1pkt": {
+      "w": 1932,
+      "h": 1247,
+      "maska": "assets/rolls-1pt-mask.png",
+      "wykrojnik": {
+        "front": "assets/rolls-1pt-dieline.svg"
+      },
+      "strony": [
+        "front"
+      ]
+    }
+  },
+  "produkty": [
+    {
+      "id": "plain",
+      "numer": 1,
+      "nazwa": "Bletka bez filtra",
+      "opis": "Okładka z wklejoną bletką",
+      "status": "gotowy",
+      "silnik": "plain",
+      "model": "papers-front-back.glb",
+      "arkusz": "bletka"
+    },
+    {
+      "id": "display-bletka",
+      "numer": 2,
+      "nazwa": "Display do bletki bez filtra",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    },
+    {
+      "id": "filters",
+      "numer": 3,
+      "nazwa": "Bletka z filtrem",
+      "opis": "Bletka i filtry w okładce",
+      "status": "gotowy",
+      "silnik": "filters",
+      "model": "zestaw_2-bletka-przesunieta.glb",
+      "arkusz": "okladka"
+    },
+    {
+      "id": "display-bletka-z-filtrem",
+      "numer": 4,
+      "nazwa": "Display do bletki z filtrem",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    },
+    {
+      "id": "rolls-2pkt",
+      "numer": 5,
+      "nazwa": "Rolls – 2 punktowe klejenie, bez filtra",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    },
+    {
+      "id": "rolls-2pkt-z-filtrem",
+      "numer": 6,
+      "nazwa": "Rolls – 2 punktowe klejenie, z filtrem",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    },
+    {
+      "id": "rolls-1pkt",
+      "numer": 7,
+      "nazwa": "Rolls – 1 punktowe klejenie, bez filtra",
+      "opis": "Pudełko, tylko awers",
+      "status": "gotowy",
+      "silnik": "rolls1",
+      "model": "rolls-1pt.glb",
+      "arkusz": "rolls_1pkt",
+      "bryla": "rolls-1pkt"
+    },
+    {
+      "id": "rolls-1pkt-z-filtrem",
+      "numer": 8,
+      "nazwa": "Rolls – 1 punktowe klejenie, z filtrem",
+      "opis": "Pudełko, tylko awers",
+      "status": "gotowy",
+      "silnik": "rolls1f",
+      "model": "rolls-1pt.glb",
+      "arkusz": "rolls_1pkt",
+      "bryla": "rolls-1pkt"
+    },
+    {
+      "id": "display-rolls-2pkt",
+      "numer": 9,
+      "nazwa": "Display do Rolls – 2 punktowe klejenie, bez filtra",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null,
+      "bryla": "display-rolls-2pkt"
+    },
+    {
+      "id": "display-rolls-2pkt-z-filtrem",
+      "numer": 10,
+      "nazwa": "Display do Rolls – 2 punktowe klejenie, z filtrem",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null,
+      "bryla": "display-rolls-2pkt"
+    },
+    {
+      "id": "display-rolls-1pkt",
+      "numer": 11,
+      "nazwa": "Display do Rolls – 1 punktowe klejenie, bez filtra",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null,
+      "bryla": "display-rolls-1pkt"
+    },
+    {
+      "id": "display-rolls-1pkt-z-filtrem",
+      "numer": 12,
+      "nazwa": "Display do Rolls – 1 punktowe klejenie, z filtrem",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null,
+      "bryla": "display-rolls-1pkt"
+    },
+    {
+      "id": "tray-tacka",
+      "numer": 13,
+      "nazwa": "Tray (Tacka)",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    },
+    {
+      "id": "bletka-carbon-filter",
+      "numer": 14,
+      "nazwa": "Bletka + Carbon Filter",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    },
+    {
+      "id": "rolls-carbon-filter",
+      "numer": 15,
+      "nazwa": "Rolls + Carbon Filter",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    },
+    {
+      "id": "display-bletka-carbon-filter",
+      "numer": 16,
+      "nazwa": "Display Bletka + Carbon Filter",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    },
+    {
+      "id": "display-rolls-carbon-filter",
+      "numer": 17,
+      "nazwa": "Display Rolls + Carbon Filter",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    },
+    {
+      "id": "carbon-filter-10-pack",
+      "numer": 18,
+      "nazwa": "Carbon Filter 10 pack",
+      "opis": "",
+      "status": "w-przygotowaniu",
+      "silnik": null
+    }
+  ],
+  "_bryla": "Pole 'bryla' łączy produkty z tą samą bryłą (model GLB i wykrojnik), różniące się tylko obecnością filtra."
+}
