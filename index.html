@@ -1691,4 +1691,29 @@ html{scrollbar-gutter:stable}body{overflow-x:clip}button,input,select{touch-acti
 @media(max-width:360px){header{padding-inline:9px;gap:4px}header b{font-size:18px}header .status{font-size:10px;padding:4px 5px}#pfLogout{font-size:10px;padding:4px 6px}.main{padding-inline:9px}.switches button{font-size:13px;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
+<style id="paperforge-responsive-final">
+/* Final layout overrides: the dock's legacy !important grid must yield at each breakpoint. */
+@media (max-width: 1150px) {
+  body .app { grid-template-columns: minmax(0, 1fr) !important; }
+  body .app > .products, body .app > .main, body .app > .properties {
+    grid-column: 1 !important; grid-row: auto !important; min-width: 0;
+  }
+  body .app > .properties { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+}
+@media (max-width: 680px) {
+  body .app { grid-template-columns: minmax(0, 1fr) !important; }
+  body .app > .products { display: flex; flex-flow: row nowrap; overflow-x: auto; overflow-y: hidden; }
+  body .app > .main { width: 100%; }
+  body .app > .properties { display: block; }
+  .properties .layer-row { display: flex; flex-wrap: wrap; min-width: 0; }
+  .properties .layer-row > button:first-child { flex: 1 1 100%; }
+  .properties .layer-row > button:not(:first-child) { flex: 1 1 36px; }
+}
+@media (min-width: 681px) and (max-width: 1150px) {
+  body .app > .products { grid-column: 1 !important; }
+  body .app > .main { grid-column: 2 !important; }
+  body .app { grid-template-columns: minmax(155px, .34fr) minmax(0, 1fr) !important; }
+  body .app > .properties { grid-column: 1 / -1 !important; }
+}
+</style>
 </body></html>
