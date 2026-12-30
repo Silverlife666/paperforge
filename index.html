@@ -1705,15 +1705,49 @@ html{scrollbar-gutter:stable}body{overflow-x:clip}button,input,select{touch-acti
   body .app > .products { display: flex; flex-flow: row nowrap; overflow-x: auto; overflow-y: hidden; }
   body .app > .main { width: 100%; }
   body .app > .properties { display: block; }
-  .properties .layer-row { display: flex; flex-wrap: wrap; min-width: 0; }
-  .properties .layer-row > button:first-child { flex: 1 1 100%; }
-  .properties .layer-row > button:not(:first-child) { flex: 1 1 36px; }
+  .properties .layer-row:has(.pf-layer-flags) { display: grid; grid-template-columns: minmax(0, 1fr) !important; gap: 7px; padding: 9px; }
+  .properties .layer-row:has(.pf-layer-flags) > [data-select] { width: 100%; min-height: 38px; justify-content: flex-start; text-align: left; white-space: normal; }
+  .properties .layer-row:has(.pf-layer-flags) .pf-layer-flags,
+  .properties .layer-row:has(.pf-layer-flags) .layer-order { display: grid; grid-template-columns: repeat(6, minmax(36px, 1fr)); gap: 5px; width: 100%; margin: 0; }
+  .properties .layer-row:has(.pf-layer-flags) .pf-layer-flags button,
+  .properties .layer-row:has(.pf-layer-flags) .layer-order button { width: 100%; min-width: 0; height: 38px; font-size: 15px; }
 }
 @media (min-width: 681px) and (max-width: 1150px) {
   body .app > .products { grid-column: 1 !important; }
   body .app > .main { grid-column: 2 !important; }
   body .app { grid-template-columns: minmax(155px, .34fr) minmax(0, 1fr) !important; }
   body .app > .properties { grid-column: 1 / -1 !important; }
+}
+</style>
+<style id="paperforge-layer-row-fix">
+/* Keep the layer name above its six actions at every panel width. */
+.properties .layer-row:has(.pf-layer-flags) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  align-items: center;
+  gap: 6px;
+}
+.properties .layer-row:has(.pf-layer-flags) > [data-select] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.properties .layer-row:has(.pf-layer-flags) .pf-layer-flags,
+.properties .layer-row:has(.pf-layer-flags) .layer-order {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.properties .layer-row:has(.pf-layer-flags) .pf-layer-flags button,
+.properties .layer-row:has(.pf-layer-flags) .layer-order button {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 34px;
+  padding: 0;
 }
 </style>
 </body></html>
