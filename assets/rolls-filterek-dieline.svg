@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212.41 138.9">
+  <defs>
+    <style>
+      .cls-1 {
+        stroke: #009ee2;
+      }
+
+      .cls-1, .cls-2 {
+        fill: none;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-2 {
+        stroke: #e30613;
+      }
+    </style>
+  </defs>
+  <g id="Crease">
+    <rect class="cls-1" x="36.66" y="36.85" width="138.9" height="65.2"/>
+  </g>
+  <g id="Cut">
+    <polyline class="cls-2" points="36.66 36.85 36.66 8.5 175.56 8.5 175.56 36.85 203.91 36.85 203.91 102.05 175.56 102.05 175.56 130.39 36.66 130.39 36.66 102.05 36.85 102.05 8.5 102.05 8.5 36.85 36.85 36.85"/>
+  </g>
+</svg>

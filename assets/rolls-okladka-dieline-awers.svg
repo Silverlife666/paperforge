@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 165.94 450.7">
+  <defs>
+    <style>
+      .cls-1, .cls-2 {
+        stroke-width: .57px;
+      }
+
+      .cls-1, .cls-2, .cls-3 {
+        fill: none;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-1, .cls-3 {
+        stroke: #e00813;
+      }
+
+      .cls-2 {
+        stroke: #009de0;
+      }
+
+      .cls-3 {
+        stroke-width: .5px;
+      }
+    </style>
+  </defs>
+  <g id="Crease">
+    <g>
+      <line class="cls-2" x1="9.94" y1="55.3" x2="54.64" y2="55.3"/>
+      <line class="cls-2" x1="111.34" y1="55.3" x2="155.94" y2="55.3"/>
+      <line class="cls-2" x1="9.99" y1="105.3" x2="155.94" y2="105.3"/>
+      <line class="cls-2" x1="9.9" y1="176.2" x2="155.94" y2="176.2"/>
+      <line class="cls-2" x1="9.94" y1="274.4" x2="155.94" y2="274.4"/>
+      <line class="cls-2" x1="9.94" y1="343.9" x2="155.94" y2="343.9"/>
+    </g>
+  </g>
+  <g id="Cut">
+    <path class="cls-3" d="M111.34,55.3h-5.7c-14.2,7.6-31.2,7.6-45.3,0h-5.7c7.6,7.3,17.8,11.4,28.3,11.4S103.64,62.6,111.34,55.3Z"/>
+    <rect class="cls-3" x="54.64" y="384.1" width="56.7" height="8.5"/>
+    <path class="cls-1" d="M9.94,175.4s0-68.1,0-68.1V27c0-9.4,7.7-17,17-17h112c9.4,0,17,7.6,17,17v396.7c0,9.4-7.6,17-17,17H26.94c-9.3,0-17-7.6-17-17C9.94,423.7,9.94,175.4,9.94,175.4Z"/>
+  </g>
+</svg>
