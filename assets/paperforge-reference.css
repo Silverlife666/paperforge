@@ -1,0 +1,218 @@
+/* Studio layout based on the supplied reference. Existing editor controls retain their handlers. */
+body.pf-reference-ui .properties > .group:has(.upload) { margin-top:auto; padding-top:16px; border-bottom:0; margin-bottom:0; }
+body.pf-reference-ui .properties > .group:has(.upload) h3 { display:none; }
+body.pf-reference-ui .properties .upload { display:block; padding:8px; border:1px solid #426452; border-radius:5px; background:#244739; color:#e7eee7; font-size:10px; font-weight:500; line-height:1.35; }
+body.pf-reference-ui .properties .upload small { font-size:8px; line-height:1.35; margin-top:3px; }
+body.pf-reference-ui .properties .group:has(.upload) > button { width:100%; min-height:28px; margin-top:6px; padding:6px; border:1px solid #426452; border-radius:5px; background:#244739; color:#e7eee7; font-size:10px; font-weight:500; }
+body.pf-reference-ui #pfDock .pf-design details:first-of-type > .pf-row { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+body.pf-reference-ui #pfDock .pf-design details:first-of-type [data-shape] { min-height:34px; padding:4px 1px; white-space:normal; }
+body.pf-reference-ui #pfDock .pf-design details:has([data-tpl]) .pf-row { display:grid; grid-template-columns:1fr; }
+body.pf-reference-ui #pfDock .pf-design details:has(#pfBr) summary { font-size:0; }
+body.pf-reference-ui #pfDock .pf-design details:has(#pfBr) summary::after { content:'Obraz (wybrany element)'; font-size:10px; }
+body.pf-reference-ui .properties .color-row { gap:4px; flex-wrap:wrap; }
+body.pf-reference-ui .properties .swatch { flex:0 0 18px; width:18px; height:18px; border-width:1px; box-shadow:none; }
+body.pf-reference-ui .properties .box-color { flex:0 0 20px; width:20px; height:20px; padding:1px; }
+body.pf-reference-ui .background-studio > button[aria-pressed] { position:relative; width:100%; min-width:0; min-height:28px; padding:5px 31px 5px 0; border:0; background:transparent; color:#e4eee6; font-size:9px; font-weight:400; text-align:left; white-space:normal; }
+body.pf-reference-ui .background-studio > button[aria-pressed]::before { content:''; position:absolute; right:0; top:8px; width:25px; height:13px; border-radius:20px; background:#50695b; }
+body.pf-reference-ui .background-studio > button[aria-pressed]::after { content:''; position:absolute; right:13px; top:9px; width:11px; height:11px; border-radius:50%; background:#ecf2e9; transition:transform .15s; }
+body.pf-reference-ui .background-studio > button[aria-pressed=true]::before { background:#65ad80; }
+body.pf-reference-ui .background-studio > button[aria-pressed=true]::after { transform:translateX(12px); }
+body.pf-reference-ui .properties .layer-row:not(:has(.pf-layer-flags)) { grid-template-columns:minmax(0,1fr) auto; min-height:29px; padding:5px 7px; font-size:10px; }
+body.pf-reference-ui .properties .layer-row:not(:has(.pf-layer-flags)) > span { min-width:0; white-space:nowrap; }
+body.pf-reference-ui #pfDock input[type=range] { appearance:none; height:3px; margin:6px 0; background:#cfd8ce; border-radius:3px; accent-color:#60866d; }
+body.pf-reference-ui #pfDock input[type=range]::-webkit-slider-thumb { appearance:none; width:10px; height:10px; border:1px solid #becbbf; border-radius:50%; background:#fff; box-shadow:0 1px 3px #18332630; }
+body.pf-reference-ui { --pf-dark:#0d281e; --pf-panel:#123629; --pf-line:#2c5945; --pf-paper:#f6f6f0; --pf-grid:#e7e9e1; --pf-text:#172b20; background:var(--pf-dark); }
+body.pf-reference-ui header { display:flex; align-items:center; gap:0; height:55px; padding:0 14px; background:#0b241a; border-bottom:1px solid #335642; }
+body.pf-reference-ui header::after { content:none; }
+body.pf-reference-ui header > div:first-child { flex:0 0 194px; min-width:0; }
+body.pf-reference-ui header > div:first-child { display:grid; grid-template-columns:26px minmax(0,1fr); grid-template-rows:auto auto; align-content:center; column-gap:8px; }
+body.pf-reference-ui .pf-brand-mark { display:grid; place-items:center; grid-column:1; grid-row:1/3; width:26px; height:26px; border:1px solid #426653; border-radius:6px; background:#1b4230; }
+body.pf-reference-ui .pf-brand-mark svg { width:20px; height:20px; }
+body.pf-reference-ui header > div:first-child b { grid-column:2; grid-row:1; white-space:nowrap; }
+body.pf-reference-ui header > div:first-child > span:not(.pf-brand-mark) { grid-column:2; grid-row:2; }
+body.pf-reference-ui header b { font-size:16px; }
+body.pf-reference-ui header span { display:block; font-size:10px; }
+body.pf-reference-ui .pf-header-project { display:grid; align-content:center; flex:1; min-width:0; padding:0 16px; border-left:1px solid #355343; color:#f3f5ed; }
+body.pf-reference-ui .pf-header-project strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; font-weight:700; }
+body.pf-reference-ui .pf-header-project small { color:#9bb8a4; font-size:10px; }
+body.pf-reference-ui header .status { flex:none; margin-right:8px; padding:6px 9px; font-size:10px; }
+body.pf-reference-ui #pfLogout { flex:none; margin:0; padding:6px 10px; border:1px solid #4f7258; border-radius:5px; background:#163c2b; color:#f0f3e9; }
+body.pf-reference-ui .app { display:grid; grid-template-columns:208px minmax(0,1fr) 208px!important; height:calc(100dvh - 55px); min-height:0; }
+body.pf-reference-ui .products, body.pf-reference-ui .properties { height:100%; min-height:0; overflow-y:auto; background:#103126; border-color:#335a47; scrollbar-width:thin; scrollbar-color:#446c55 transparent; }
+body.pf-reference-ui .products { padding:14px; }
+body.pf-reference-ui .products h2, body.pf-reference-ui .properties>h2 { margin:0 0 4px; font:700 11px/1.2 'DM Sans',system-ui,sans-serif; text-transform:uppercase; letter-spacing:.03em; color:#f6f7ee; }
+body.pf-reference-ui .products p { margin:0 0 10px; font-size:10px; line-height:1.35; color:#aabdad; }
+body.pf-reference-ui .product-search { margin:0 0 10px; gap:0; }
+body.pf-reference-ui .product-search span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+body.pf-reference-ui .product-search input { height:26px; padding:0 9px; border:1px solid #3b654e; border-radius:5px; background:#173d2d; color:#eef5e9; font-size:10px; }
+body.pf-reference-ui .product { position:relative; display:flex; align-items:center; width:100%; min-height:56px; margin:0 0 7px; padding:5px 7px; gap:8px; border:1px solid #345b47; border-radius:7px; background:#173b2d; box-shadow:none; }
+body.pf-reference-ui .product:hover { background:#204735; border-color:#5c8568; }
+body.pf-reference-ui .product.active { background:#214936; border-color:#75a581; box-shadow:inset 0 0 0 1px #75a581; }
+body.pf-reference-ui .product:disabled { opacity:.72; }
+body.pf-reference-ui .product .num { position:absolute; z-index:2; left:4px; top:50%; margin-top:10px; width:15px; height:15px; border-radius:4px; font-size:8px; background:#234f39; color:#d5e5d6; }
+body.pf-reference-ui .product.active .num { background:#71ac81; color:#10291d; }
+body.pf-reference-ui .product strong { font-size:10px; line-height:1.22; color:#f1f5ec; }
+body.pf-reference-ui .product small { margin-top:3px; font-size:9px; line-height:1.2; color:#adbfaf; }
+body.pf-reference-ui .main { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(63px,auto) minmax(0,1fr) 199px; gap:0; align-content:stretch; height:100%; min-height:0; padding:0; overflow:hidden; background:#f6f6f0; }
+body.pf-reference-ui .main .top { display:flex; align-items:center; gap:8px; min-width:0; min-height:0; min-height:63px; margin:0; padding:9px 16px; border-bottom:1px solid #d5dad1; background:#fcfcf8; }
+body.pf-reference-ui .top h1 { font:700 19px/1.12 'DM Sans',system-ui,sans-serif; letter-spacing:-.04em; white-space:nowrap; }
+body.pf-reference-ui .top p { margin:3px 0 0; font-size:10px; white-space:nowrap; }
+body.pf-reference-ui .top>.switches { display:flex; align-items:center; justify-content:flex-end; flex:1; min-width:0; gap:4px; }
+body.pf-reference-ui .top .switches { margin:0; }
+body.pf-reference-ui .top .switches button, body.pf-reference-ui .top .view-button { min-height:27px; padding:4px 7px; border-radius:5px; font-size:10px; white-space:nowrap; }
+body.pf-reference-ui .pf-stage-actions { display:flex; align-items:center; gap:5px; min-width:0; }
+body.pf-reference-ui .pf-stage-actions .dieline-toggle { position:static; display:inline-flex; align-items:center; min-height:27px; max-width:190px; padding:4px 7px; border:1px solid #b5d5bf; border-radius:5px; background:#e9f4e9; color:#245d40; font-size:10px; white-space:nowrap; }
+body.pf-reference-ui .pf-stage-actions .pf-zoom { position:static; display:flex; flex:none; gap:0; padding:1px; border:1px solid #d1d8ce; border-radius:5px; box-shadow:none; background:#fff; }
+body.pf-reference-ui .pf-stage-actions .pf-zoom button { min-width:24px; height:24px; padding:0 4px; font-size:10px; }
+body.pf-reference-ui .pf-stage-actions .pf-zoom svg { width:13px; height:13px; }
+body.pf-reference-ui .main .top > div:first-child { flex:1 1 auto; min-width:155px; }
+body.pf-reference-ui .top>.switches { flex:0 0 auto; flex-wrap:nowrap; }
+body.pf-reference-ui .pf-stage-actions { flex:0 0 auto; }
+body.pf-reference-ui .pf-stage-actions .dieline-toggle { max-width:none; padding:4px 5px; font-size:9px; }
+body.pf-reference-ui .pf-stage-actions .pf-zoom button { min-width:20px; height:23px; padding:0 3px; }
+body.pf-reference-ui .pf-stage-actions .pf-zoom button:nth-child(2) { min-width:34px; }
+body.pf-reference-ui .pf-zoom-more { position:relative; }
+body.pf-reference-ui .pf-zoom-more summary { display:grid; place-items:center; width:20px; height:23px; cursor:pointer; font-size:14px; list-style:none; }
+body.pf-reference-ui .pf-zoom-more summary::-webkit-details-marker { display:none; }
+body.pf-reference-ui .pf-zoom-more summary svg { width:13px; height:13px; fill:currentColor; stroke:none; }
+body.pf-reference-ui .pf-zoom-more-panel { position:absolute; z-index:12; top:calc(100% + 6px); right:0; display:flex; gap:3px; padding:5px; border:1px solid #d1d8ce; border-radius:5px; background:#fff; box-shadow:0 4px 12px #20362421; }
+body.pf-reference-ui .editor { position:relative; height:100%; min-height:300px; width:100%; padding:30px 16px 58px 27px; border:0; border-radius:0; background:#f8f8f4; background-image:radial-gradient(#9da99c55 .7px, transparent .7px); background-size:12px 12px; box-shadow:none; overflow:hidden; }
+body.pf-reference-ui .editor::before { display:none; }
+body.pf-reference-ui .editor .canvas-note { position:absolute; top:auto; bottom:3px; left:31px; max-width:calc(100% - 40px); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:1px 6px; border:0; background:#f8f8f4d9; color:#6f7f72; font-size:9px; }
+body.pf-reference-ui .pf-ruler { position:absolute; z-index:3; pointer-events:none; background:#fafbf7; color:#6d766d; font:8px/1 'DM Sans',sans-serif; }
+body.pf-reference-ui .pf-ruler-h { top:0; left:27px; right:0; height:16px; border-bottom:1px solid #d4d9d0; }
+body.pf-reference-ui .pf-ruler-v { top:16px; left:0; bottom:0; width:27px; border-right:1px solid #d4d9d0; }
+body.pf-reference-ui .pf-ruler span { position:absolute; display:block; }
+body.pf-reference-ui .pf-ruler-h span { top:0; height:11px; border-left:1px solid #b9c3b9; padding-left:2px; }
+body.pf-reference-ui .pf-ruler-v span { left:0; width:11px; border-top:1px solid #b9c3b9; padding-top:2px; }
+body.pf-reference-ui .editor .artboard { width:min(64%,640px); max-width:calc(100% - 155px); max-height:calc(100% - 22px); border:1px solid #d3d5cf; border-radius:0; box-shadow:0 5px 14px #1c33211f; background-color:#fff; }
+body.pf-reference-ui .editor .toolbar { bottom:19px; left:calc(50% + 13px); max-width:calc(100% - 42px); min-height:30px; padding:3px 5px; border:1px solid #d2d8cf; border-radius:6px; background:#fafaf6; box-shadow:0 2px 8px #18302019; }
+body.pf-reference-ui .editor .toolbar .tool { min-height:25px; padding:3px 6px; font-size:10px; }
+body.pf-reference-ui .editor .toolbar .tool svg { width:14px; height:14px; }
+body.pf-reference-ui .editor .toolbar { display:flex; flex-wrap:nowrap; gap:6px; width:max-content; max-width:calc(100% - 32px); overflow:visible; }
+body.pf-reference-ui .editor .toolbar .tool { display:inline-flex; align-items:center; justify-content:center; min-width:0; gap:4px; padding:4px 8px; color:#273a2c; font-weight:500; }
+body.pf-reference-ui .editor .toolbar .tool .lbl { display:inline!important; }
+body.pf-reference-ui .editor .toolbar .tb-wrap { display:inline-flex; }
+body.pf-reference-ui .pf-toolbar-shape, body.pf-reference-ui .pf-toolbar-more { position:relative; flex:none; }
+body.pf-reference-ui .pf-toolbar-shape summary, body.pf-reference-ui .pf-toolbar-more summary { display:flex; align-items:center; gap:4px; min-height:25px; padding:4px 6px; border-radius:4px; color:#273a2c; cursor:pointer; font-size:10px; list-style:none; white-space:nowrap; }
+body.pf-reference-ui .pf-toolbar-shape summary::-webkit-details-marker, body.pf-reference-ui .pf-toolbar-more summary::-webkit-details-marker { display:none; }
+body.pf-reference-ui .pf-toolbar-shape summary:hover, body.pf-reference-ui .pf-toolbar-more summary:hover { background:#e9eee7; }
+body.pf-reference-ui .pf-toolbar-shape svg, body.pf-reference-ui .pf-toolbar-more svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+body.pf-reference-ui .pf-toolbar-pop { position:absolute; z-index:15; bottom:calc(100% + 7px); left:0; display:grid; min-width:135px; gap:2px; padding:5px; border:1px solid #d1d8ce; border-radius:5px; background:#fff; box-shadow:0 4px 12px #20362421; }
+body.pf-reference-ui .pf-toolbar-more .pf-toolbar-pop { right:0; left:auto; min-width:170px; }
+body.pf-reference-ui .pf-toolbar-pop > button { justify-content:flex-start!important; width:100%; min-height:28px; padding:5px 7px; border:0; border-radius:4px; background:transparent; color:#273a2c; font-size:10px; text-align:left; }
+body.pf-reference-ui .pf-toolbar-pop > button:hover { background:#e9eee7; }
+body.pf-reference-ui .pf-toolbar-pop > button:disabled { opacity:.45; }
+body.pf-reference-ui #pfDock { height:199px; min-height:0; margin:0; overflow:hidden; border:0; border-top:1px solid #d2d9cf; border-radius:0; background:#f8f9f4; }
+body.pf-reference-ui #pfDock .pf-dock-caption { height:25px; padding:6px 15px; border-bottom:1px solid #d9ded6; color:#25352a; font-size:10px; font-weight:700; text-transform:uppercase; }
+body.pf-reference-ui #pfDock .pf-tabs { height:30px; padding:0 12px; border-bottom:1px solid #d5dcd3; background:#fbfcf8; }
+body.pf-reference-ui #pfDock .pf-tabs button { padding:5px 10px; border-radius:0; font-size:10px; }
+body.pf-reference-ui #pfDock .pf-tabs button.on { background:transparent; box-shadow:inset 0 -2px #35815c; }
+body.pf-reference-ui #pfDock .pf-pane { height:144px; overflow:auto; padding:8px 12px; gap:7px; align-items:start; background:#f8f9f4; }
+body.pf-reference-ui #pfDock .pf-pane.on { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); }
+body.pf-reference-ui #pfDock .pf-pane .group { min-width:0; margin:0; padding:7px; border:1px solid #d9ded6; border-radius:6px; background:#fcfcf9; }
+body.pf-reference-ui #pfDock .pf-pane .group h3 { margin:0 0 6px; font-size:10px; }
+body.pf-reference-ui #pfDock .pf-pane button, body.pf-reference-ui #pfDock .pf-pane input, body.pf-reference-ui #pfDock .pf-pane select { font-size:10px; }
+body.pf-reference-ui #pfDock .pf-pane .compact-button { padding:5px 6px; border-color:#cdd8cd; color:#264f37; }
+body.pf-reference-ui #pfDock .pf-pane.on:has(.pf-design) { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; }
+body.pf-reference-ui #pfDock .pf-design { display:contents; }
+body.pf-reference-ui #pfDock .pf-design>h3 { display:none; }
+body.pf-reference-ui #pfDock .pf-design details { display:block; min-width:0; height:128px; overflow:auto; margin:0; padding:7px; border:1px solid #d9ded6; border-radius:6px; background:#fcfcf9; scrollbar-width:thin; }
+body.pf-reference-ui #pfDock .pf-design details, body.pf-reference-ui #pfDock .pf-pane.on:has(.pf-design)>.group:not(.pf-design) { scrollbar-width:none; }
+body.pf-reference-ui #pfDock .pf-design details::-webkit-scrollbar, body.pf-reference-ui #pfDock .pf-pane.on:has(.pf-design)>.group:not(.pf-design)::-webkit-scrollbar { display:none; }
+body.pf-reference-ui #pfDock .pf-design details summary { margin:0 0 6px; padding:0; color:#1e3024; font-size:10px; font-weight:700; line-height:1.2; }
+body.pf-reference-ui #pfDock .pf-design details .pf-row { display:flex; gap:3px; margin:4px 0; }
+body.pf-reference-ui #pfDock .pf-design details .pf-row button { min-width:0; padding:4px 2px; font-size:9px; line-height:1.15; }
+body.pf-reference-ui #pfDock .pf-design details .pf-l { margin:4px 0 2px; font-size:9px; }
+body.pf-reference-ui #pfDock .pf-design details .input { min-width:0; padding:4px; font-size:9px; }
+body.pf-reference-ui #pfDock .pf-design details small { font-size:8px; line-height:1.3; }
+body.pf-reference-ui #pfDock .pf-pane.on:has(.pf-design) > .group:not(.pf-design) { min-width:0; height:128px; overflow:auto; }
+body.pf-reference-ui #pfDock .pf-design>.pf-special[hidden] { display:none; }
+body.pf-reference-ui .properties { padding:15px 12px; }
+body.pf-reference-ui .properties .group { margin-bottom:12px; padding-bottom:12px; }
+body.pf-reference-ui .properties .group h3 { font-size:10px; text-transform:uppercase; }
+body.pf-reference-ui .properties .background-help { line-height:1.4; font-size:9px; }
+body.pf-reference-ui .properties .layer-list { gap:5px; }
+body.pf-reference-ui .properties .layer-row { border:1px solid #426951; border-radius:5px; background:#1b4431; color:#e7f2e7; }
+body.pf-reference-ui .properties .layer-row:has(.pf-layer-flags) { display:grid; grid-template-columns:1fr!important; padding:5px; gap:4px; }
+body.pf-reference-ui .properties .layer-row > [data-select] { grid-column:1; width:100%; min-height:25px; padding:3px 5px; border-color:#4a7459; border-radius:4px; background:#24513a; color:#f0f6ee; font-size:10px; }
+body.pf-reference-ui .properties .pf-layer-flags, body.pf-reference-ui .properties .layer-order { display:flex!important; width:auto!important; gap:2px; }
+body.pf-reference-ui .properties .pf-layer-flags button, body.pf-reference-ui .properties .layer-order button { flex:0 0 24px!important; width:24px!important; height:23px!important; border:1px solid #4f745b; border-radius:4px; background:#214b36; color:#e6f3e8; font-size:10px!important; }
+body.pf-reference-ui .properties .layer-row .pf-layer-flags button.on { background:#397452; }
+body.pf-reference-ui .properties .layer-row:has(.pf-layer-flags) { position:relative; grid-template-columns:24px minmax(0,1fr) 24px!important; align-items:center; min-height:32px; padding:3px 5px; }
+body.pf-reference-ui .properties .layer-row:has(.pf-layer-flags)>[data-select] { grid-column:2; grid-row:1; min-height:22px; overflow:hidden; padding:2px 3px; border:0; background:transparent; text-align:left; text-overflow:ellipsis; white-space:nowrap; }
+body.pf-reference-ui .properties .layer-row:has(.pf-layer-flags) .pf-layer-flags { display:contents!important; }
+body.pf-reference-ui .properties .layer-row:has(.pf-layer-flags) .pf-layer-flags button { grid-row:1; width:22px!important; height:22px!important; padding:0; border:0; background:transparent; }
+body.pf-reference-ui .properties .layer-row:has(.pf-layer-flags) .pf-layer-flags button:first-child { grid-column:1; }
+body.pf-reference-ui .properties .layer-row:has(.pf-layer-flags) .pf-layer-flags button:last-child { grid-column:3; }
+body.pf-reference-ui .properties .pf-layer-flags svg { display:block; width:15px; height:15px; margin:auto; fill:none; stroke:#d4e5d7; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+body.pf-reference-ui .properties .layer-row:has(.pf-layer-flags) .layer-order { display:none!important; position:absolute; z-index:8; top:calc(100% - 1px); right:0; width:auto!important; padding:4px; border:1px solid #426951; border-radius:4px; background:#143a2b; box-shadow:0 4px 8px #071a1350; }
+body.pf-reference-ui .properties .layer-row:has(.pf-layer-flags):is(:hover,:focus-within,.active) .layer-order { display:flex!important; }
+@media(max-width:1150px){ body.pf-reference-ui .app { grid-template-columns:180px minmax(0,1fr)!important; height:auto; } body.pf-reference-ui .products { grid-column:1!important; grid-row:1; height:100%; max-height:none; } body.pf-reference-ui .main { grid-column:2!important; grid-row:1; min-height:750px; } body.pf-reference-ui .properties { grid-column:1/-1!important; grid-row:2; height:auto; overflow:visible; } }
+@media(max-width:1150px){ body.pf-reference-ui #pfDock .pf-pane.on:has(.pf-design) { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:680px){ body.pf-reference-ui #pfDock .pf-pane.on:has(.pf-design) { grid-template-columns:repeat(2,minmax(0,1fr)); } body.pf-reference-ui #pfDock .pf-design details, body.pf-reference-ui #pfDock .pf-pane.on:has(.pf-design)>.group:not(.pf-design) { max-height:170px; } }
+@media(max-width:680px){ body.pf-reference-ui header { gap:6px; } body.pf-reference-ui header > div:first-child { flex:1 1 auto; min-width:0; } body.pf-reference-ui header b { display:block; overflow:hidden; font-size:13px; white-space:nowrap; text-overflow:ellipsis; } body.pf-reference-ui header > div:first-child span { display:none; } body.pf-reference-ui header .status { max-width:110px; overflow:hidden; font-size:8px; padding:4px 5px; text-overflow:ellipsis; white-space:nowrap; } body.pf-reference-ui #versionBadge { display:none; } body.pf-reference-ui #pfLogout { padding:5px 7px; font-size:9px; white-space:nowrap; } }
+@media(max-width:680px){ body.pf-reference-ui header > div:first-child .pf-brand-mark { display:grid; } body.pf-reference-ui .products { height:auto; } }
+@media(max-width:680px){ body.pf-reference-ui .editor .toolbar { justify-content:center; width:max-content; max-width:calc(100% - 24px); gap:1px; } body.pf-reference-ui .editor .toolbar > .tool, body.pf-reference-ui .editor .toolbar .tb-wrap > .tool { flex:none; min-width:32px; min-height:32px; padding:5px; } body.pf-reference-ui .editor .toolbar > .tool .lbl, body.pf-reference-ui .editor .toolbar .tb-wrap > .tool .lbl, body.pf-reference-ui .pf-toolbar-shape summary span { display:none!important; } body.pf-reference-ui .pf-toolbar-shape summary, body.pf-reference-ui .pf-toolbar-more summary { justify-content:center; width:32px; min-height:32px; padding:5px; } }
+@media(max-width:680px){ body.pf-reference-ui .editor .canvas-note { display:none; } }
+
+@media(min-width:681px) and (max-width:950px){ body.pf-reference-ui .main { grid-template-rows:auto minmax(350px,1fr) 195px; min-height:800px; } body.pf-reference-ui .main .top { height:auto; min-height:94px; flex-wrap:wrap; align-content:center; padding:7px 10px; } body.pf-reference-ui .top p { overflow:hidden; text-overflow:ellipsis; } body.pf-reference-ui .pf-stage-actions { flex:0 0 100%; justify-content:flex-end; } }
+@media(max-width:680px){ body.pf-reference-ui header { height:auto; min-height:56px; padding:7px 10px; } body.pf-reference-ui header > div:first-child { flex:1; } body.pf-reference-ui .pf-header-project { display:none; } body.pf-reference-ui .app { display:block; height:auto; } body.pf-reference-ui .products { display:flex; flex-wrap:nowrap; align-items:stretch; gap:6px; max-height:none; overflow-x:auto; padding:9px; } body.pf-reference-ui .product-search { flex:0 0 150px; margin:0; } body.pf-reference-ui .product { flex:0 0 175px; min-width:175px; margin:0; } body.pf-reference-ui .main { display:block; min-height:0; height:auto; } body.pf-reference-ui .main .top { height:auto; flex-wrap:wrap; gap:8px; padding:12px; } body.pf-reference-ui .top>.switches { justify-content:flex-start; flex-basis:100%; } body.pf-reference-ui .pf-stage-actions { flex-basis:100%; justify-content:space-between; overflow-x:auto; } body.pf-reference-ui .editor { height:55dvh; min-height:340px; } body.pf-reference-ui .editor .artboard { width:min(90%,560px); max-width:calc(100% - 32px); } body.pf-reference-ui #pfDock { height:auto; min-height:210px; } body.pf-reference-ui #pfDock .pf-pane { height:auto; max-height:350px; } body.pf-reference-ui .properties { display:block; padding:14px; } }
+/* Nagłówek */
+body.pf-reference-ui header .status, body.pf-reference-ui #versionBadge { flex:none; margin:0 8px 0 0; padding:6px 10px; border:1px solid #2f5240; border-radius:5px; background:#123527; color:#d9e6da; font-size:10px; font-weight:600; }
+body.pf-reference-ui header .pf-export { flex:none; margin-right:8px; padding:7px 14px; border:0; border-radius:5px; background:#8fd3a8; color:#0c2619; font-size:11px; font-weight:700; cursor:pointer; }
+/* kolejność: status, wersja, eksport, wylogowanie */
+body.pf-reference-ui header > div:has(#pfLogout) { display:contents!important; }
+body.pf-reference-ui #versionBadge { order:2; } body.pf-reference-ui header .status:not(#versionBadge) { order:1; margin-left:auto; }
+body.pf-reference-ui header .pf-export { order:3; } body.pf-reference-ui #pfLogout { order:4; font-size:11px; }
+
+/* Pasek tytułu: tytuł może się łamać, przełączniki zawijają się wewnątrz paska, nigdy na linijkę. */
+body.pf-reference-ui .main .top > div:first-child { flex:1 1 170px; min-width:150px; }
+body.pf-reference-ui .main .top h1 { white-space:normal; text-wrap:balance; }
+body.pf-reference-ui .main .top p { white-space:normal; }
+body.pf-reference-ui .main .top { flex-wrap:wrap; justify-content:flex-end; row-gap:6px; }
+body.pf-reference-ui .top>.switches { flex:0 1 auto; flex-wrap:wrap; max-width:100%; }
+body.pf-reference-ui .main .top .pf-parts:not([hidden]) ~ .pf-stage-actions { margin-left:auto; }
+body.pf-reference-ui .main:has(.pf-parts:not([hidden])) .top > div:first-child { flex-basis:calc(100% - 240px); }
+
+/* Dolny panel: sześć kart tej samej wysokości, zwarta zawartość. */
+body.pf-reference-ui #pfDock .pf-design details input[type=range] { margin:3px 0 1px; }
+body.pf-reference-ui #pfDock .pf-design details .pf-l { margin:2px 0 0; }
+body.pf-reference-ui #pfDock .pf-pane.on:has(.pf-design) > .group:not(.pf-design) :is(p,small,.background-help) { font-size:8.5px; line-height:1.3; margin-top:5px; }
+
+/* Miniatury produktów */
+body.pf-reference-ui .pf-product-thumb { flex:none; display:block; width:46px; height:42px; overflow:hidden; border:1px solid #3f6a52; border-radius:5px; background:radial-gradient(circle at 35% 25%,#3d6350,#163829 80%); }
+body.pf-reference-ui .pf-product-thumb img { display:block; width:100%; height:100%; object-fit:contain; }
+body.pf-reference-ui .pf-product-thumb.is-drawing { border-style:dashed; }
+
+/* Miniatura 3D */
+body.pf-reference-ui .pf-project-preview { position:absolute; z-index:6; top:28px; right:14px; width:158px; overflow:hidden; border:1px solid #d5d9d1; border-radius:6px; background:#fdfdf9; box-shadow:0 5px 14px #20362426; }
+body.pf-reference-ui .pf-project-preview[hidden] { display:none; }
+body.pf-reference-ui .pf-project-preview-head, body.pf-reference-ui .pf-project-preview-foot { display:flex; align-items:center; justify-content:space-between; gap:4px; padding:4px 7px; color:#223327; font-size:10px; }
+body.pf-reference-ui .pf-project-preview-head { border-bottom:1px solid #e1e4dc; }
+body.pf-reference-ui .pf-project-preview-foot { padding-inline:5px; border-top:1px solid #e1e4dc; font-size:8.5px; white-space:nowrap; }
+body.pf-reference-ui .pf-project-preview button { border:0; border-radius:3px; background:transparent; color:#2c5a40; font-size:10px; cursor:pointer; }
+body.pf-reference-ui .pf-project-preview button[aria-pressed=true] { background:#e2efe4; }
+body.pf-reference-ui .pf-project-preview-paper { height:104px; background:radial-gradient(circle at 50% 40%,#eef0ea,#d8ddd3); }
+body.pf-reference-ui .pf-project-preview-paper canvas { display:block; width:100%; height:100%; touch-action:none; outline:none; cursor:grab; }
+
+/* Prawy panel: przyciski wgrywania w ciemnym stylu referencji */
+body.pf-reference-ui .properties [data-fit] { width:100%; min-height:30px; border:1px solid #426951; border-radius:5px; background:#1b4431; color:#eef5ee; font-size:10px; font-weight:600; }
+body.pf-reference-ui .properties .upload { background:#1b4431; }
+
+@media(min-width:1151px){
+  html:has(body.pf-reference-ui) { scrollbar-gutter:auto; }
+}
+@media(max-width:950px){ body.pf-reference-ui header .pf-export { display:none; } }
+/* Tablet i telefon: miniatura zostaje, mniejsza, w zarezerwowanym pasie nad projektem. */
+@media(max-width:950px){
+  body.pf-reference-ui .editor { padding-top:150px; }
+  body.pf-reference-ui .pf-project-preview { width:132px; top:22px; right:8px; }
+  body.pf-reference-ui .pf-project-preview-paper { height:76px; }
+}
+@media(max-width:680px){
+  body.pf-reference-ui .main .top > div:first-child, body.pf-reference-ui .main:has(.pf-parts:not([hidden])) .top > div:first-child { flex-basis:100%; }
+  body.pf-reference-ui .editor { height:520px; min-height:520px; }
+}
+/* Tablet: obszar roboczy ma stałą wysokość, długa lista produktów przewija się w swojej kolumnie. */
+@media(min-width:681px) and (max-width:1150px){ body.pf-reference-ui .app { grid-template-rows:900px auto; } body.pf-reference-ui .products { height:900px; } body.pf-reference-ui .main { height:900px; min-height:0; } }
