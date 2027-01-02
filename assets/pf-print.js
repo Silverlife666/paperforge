@@ -28,10 +28,56 @@
     };
   }
 
-  /* Maska spadu → prostokąt przycięcia i ścieżka z poziomych pasków. */
+  /* Gładki kontur maski (marching squares + uproszczenie do 0,4 px ≈ 0,03 mm). */
+  function contours(d, W, H, level = 128) {
+    const S = W + 2, a = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : d[(y * W + x) * 4 + 3];
+    const points = new Map(), links = new Map();
+    const cross = (x, y, vertical) => {
+      const key = ((y + 1) * S + x + 1) * 2 + vertical;
+      if (!points.has(key)) { const p = a(x, y), q = vertical ? a(x, y + 1) : a(x + 1, y), t = (level - p) / (q - p); points.set(key, vertical ? [x + .5, y + .5 + t] : [x + .5 + t, y + .5]); }
+      return key;
+    };
+    const join = (i, j) => { for (const [m, n] of [[i, j], [j, i]]) { const list = links.get(m); if (list) list.push(n); else links.set(m, [n]); } };
+    for (let y = -1; y < H; y++) for (let x = -1; x < W; x++) {
+      const tl = a(x, y) >= level, tr = a(x + 1, y) >= level, br = a(x + 1, y + 1) >= level, bl = a(x, y + 1) >= level;
+      if (tl === tr && tr === br && br === bl) continue;
+      const e = [];
+      if (tl !== tr) e.push(cross(x, y, 0));
+      if (tr !== br) e.push(cross(x + 1, y, 1));
+      if (br !== bl) e.push(cross(x, y + 1, 0));
+      if (bl !== tl) e.push(cross(x, y, 1));
+      if (e.length === 2) join(e[0], e[1]);
+      else if (tl) { join(e[0], e[1]); join(e[2], e[3]); }
+      else { join(e[3], e[0]); join(e[1], e[2]); }
+    }
+    const seen = new Set(), out = [];
+    for (const start of links.keys()) {
+      if (seen.has(start)) continue;
+      const loop = [];
+      for (let key = start, from = null; key !== undefined && !seen.has(key);) {
+        seen.add(key); loop.push(points.get(key));
+        const [m, n] = links.get(key), next = m === from ? n : m; from = key; key = next;
+      }
+      if (loop.length > 2) { const half = loop.length >> 1; out.push([...simplify(loop.slice(0, half + 1)).slice(0, -1), ...simplify([...loop.slice(half), loop[0]]).slice(0, -1)]); }
+    }
+    return out;
+  }
+  function simplify(line, tolerance = .4) {
+    const keep = new Uint8Array(line.length), stack = [[0, line.length - 1]];
+    keep[0] = keep[line.length - 1] = 1;
+    while (stack.length) {
+      const [i, j] = stack.pop(), [x, y] = line[i], dx = line[j][0] - x, dy = line[j][1] - y, len = Math.hypot(dx, dy) || 1;
+      let far = 0, at = 0;
+      for (let k = i + 1; k < j; k++) { const e = Math.abs((line[k][0] - x) * dy - (line[k][1] - y) * dx) / len; if (e > far) { far = e; at = k; } }
+      if (far > tolerance) { keep[at] = 1; stack.push([i, at], [at, j]); }
+    }
+    return line.filter((_, i) => keep[i]);
+  }
+
+  /* Maska spadu → prostokąt przycięcia, kontury (PDF) i poziome paski (TIFF). */
   async function bleed(p) {
     const mask = await image(p.maskSrc);
-    const full = { x0: 0, y0: 0, x1: p.W, y1: p.H, rects: [[0, 0, p.W, p.H]] };
+    const full = { x0: 0, y0: 0, x1: p.W, y1: p.H, rects: [[0, 0, p.W, p.H]], paths: [[[0, 0], [p.W, 0], [p.W, p.H], [0, p.H]]] };
     if (!mask) return full;
     const c = canvasOf(p.W, p.H), g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(mask, 0, 0, p.W, p.H);
@@ -50,7 +96,7 @@
       }
       rects.push(...open.values()); open = next;
     }
-    return x1 > x0 ? { x0, y0, x1, y1, rects } : full;
+    return x1 > x0 ? { x0, y0, x1, y1, rects, paths: contours(d, p.W, p.H) } : full;
   }
 
   /* Punkt (u,v) jednostkowego kwadratu obiektu (v w górę) → piksele arkusza. */
@@ -164,11 +210,12 @@
     const xobject = ref => { const name = 'X' + (++count); resources.XObject[name] = ref; return name; };
     const stream = (data, dict) => ctx.register(ctx.flateStream(data, dict));
     const matrix = (e, a, c) => [a[0] - e[0], a[1] - e[1], c[0] - e[0], c[1] - e[1], e[0], e[1]].map(f).join(' ');
-    const clip = 'q\n' + area.rects.map(([x0, y0, x1, y1]) => { const [x, y] = P(x0, y1); return f(x) + ' ' + f(y) + ' ' + f((x1 - x0) * PT) + ' ' + f((y1 - y0) * PT) + ' re'; }).join('\n') + '\nW n\n';
+    const shape = area.paths.map(line => line.map(([x, y], j) => P(x, y).map(f).join(' ') + (j ? ' l' : ' m')).join('\n') + '\nh').join('\n') + '\n';
     const ink = values => values.map(v => f(v / 100)).join(' ') + ' k\n';
 
     /* tło */
-    if (p.background.toLowerCase() !== '#ffffff') ops += clip + ink(await color().resolve(p.background)) + f(M) + ' ' + f(M) + ' ' + f(iw) + ' ' + f(ih) + ' re f\nQ\n';
+    if (p.background.toLowerCase() !== '#ffffff') ops += 'q\n' + ink(await color().resolve(p.background)) + shape + 'f*\nQ\n';
+    let art = '';
 
     const place = (o, dw, dh, name) => { const at = placer(o, p, dw, dh); return 'q ' + matrix(P(...at(0, 0)), P(...at(1, 0)), P(...at(0, 1))) + ' cm /' + name + ' Do Q\n'; };
     for (const o of p.objects) {
@@ -208,8 +255,10 @@
           body += 'q\n' + ink(layer.cmyk) + f((layer.right - layer.left) * PT) + ' 0 0 ' + f((layer.bottom - layer.top) * PT) + ' ' + f(x) + ' ' + f(y) + ' cm /' + xobject(ref) + ' Do\nQ\n';
         }
       }
-      if (body) ops += clip + body + 'Q\n';
+      art += body;
     }
+    /* Jedna wspólna maska dla całej grafiki. */
+    if (art) ops += 'q\n' + shape + 'W* n\n' + art + 'Q\n';
 
     const result = { trimMm: null, bleedMm: [(area.x1 - area.x0) / DPI * 25.4, (area.y1 - area.y0) / DPI * 25.4], spots: [] };
     let trim = [M, M, M + iw, M + ih];
