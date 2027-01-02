@@ -117,7 +117,7 @@
 
   const preview = document.createElement('aside');
   preview.className = 'pf-project-preview';
-  preview.innerHTML = '<div class="pf-project-preview-head"><strong>Podgląd 3D</strong><button type="button" data-pf-open title="Otwórz duży widok 3D" aria-label="Otwórz duży widok 3D">⤢</button></div><div class="pf-project-preview-paper"></div><div class="pf-project-preview-foot"><span data-pf-part></span><button type="button" data-pf-spin aria-pressed="false">↻ Obracaj</button></div>';
+  preview.innerHTML = '<div class="pf-project-preview-head"><strong>Podgląd 3D (Animacja 360°)</strong><button type="button" data-pf-reset title="Wróć do widoku z przodu" aria-label="Wróć do widoku z przodu">⟳</button><button type="button" data-pf-open title="Otwórz duży widok 3D" aria-label="Otwórz duży widok 3D">⤢</button></div><div class="pf-project-preview-paper"></div><div class="pf-project-preview-foot"><span data-pf-part></span><button type="button" data-pf-spin aria-pressed="false"><i aria-hidden="true"></i>Obracaj / Odtwórz</button></div>';
   editor.append(preview);
   preview.querySelector('[data-pf-open]').addEventListener('click', () => {
     const plain = document.querySelector('[data-b-view="3d"]');
@@ -134,6 +134,31 @@
   const tabNames = {tools:'Narzędzia', print:'Druk i eksport', proj:'Projekty i historia'};
   dock.querySelectorAll('.pf-tabs [data-t]').forEach(tab => tab.textContent = tabNames[tab.dataset.t] || tab.textContent);
 
+  const icon = body => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const ICONS = {
+    tools: '<path d="M4 20l9-9M13 5a4 4 0 0 0 6 5l-2-2 2-3 2 2a4 4 0 0 1-6 5M4 4l5 5M3 6l3-3"/>',
+    ai: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z"/>',
+    print: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',
+    proj: '<path d="M4 12a8 8 0 1 0 3-6M4 4v5h5M12 8v5l3 2"/>',
+    rect: '<rect x="3" y="6" width="18" height="12"/>', rounded: '<rect x="3" y="6" width="18" height="12" rx="4"/>',
+    ellipse: '<ellipse cx="12" cy="12" rx="9" ry="7"/>', line: '<path d="M4 20L20 4"/>',
+    wand: '<path d="M4 20L15 9M14 5l1 1M18 4v3M21 9h-3M18 12l1 1"/>',
+    barcode: '<path d="M3 5v14M6 5v14M10 5v14M12 5v14M16 5v14M19 5v14M21 5v14"/>'
+  };
+  dock.querySelectorAll('.pf-tabs [data-t]').forEach(tab => tab.insertAdjacentHTML('afterbegin', icon(ICONS[tab.dataset.t] || ICONS.tools)));
+  // Funkcje z projektu graficznego, których jeszcze nie ma — widoczne, ale nieaktywne.
+  const soon = (className, iconName, text) => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.disabled = true; button.className = className; button.title = 'Wkrótce';
+    button.innerHTML = `${icon(ICONS[iconName])}<span>${text}</span><em>wkrótce</em>`;
+    return button;
+  };
+  dock.querySelector('.pf-tabs [data-t="tools"]')?.after(soon('pf-soon-tab', 'ai', 'Inspiracje AI'));
+  dock.querySelector('#pfAddColor')?.closest('.pf-row')?.after(soon('compact-button pf-soon', 'wand', 'AI Sugestie palet'));
+  dock.querySelectorAll('[data-shape]').forEach(button => button.insertAdjacentHTML('afterbegin', icon(ICONS[button.dataset.shape])));
+  dock.querySelector('#pfAddEan')?.insertAdjacentHTML('beforeend', icon(ICONS.barcode));
+  const fold = dock.querySelector('.pf-fold');
+  if (fold) caption.append(fold);
   const design = dock.querySelector('.pf-design');
   if (design) {
     const shapeCard = design.querySelector('details');
@@ -158,20 +183,59 @@
     }
   }
 
+  /* Zakładki „Druk i eksport” oraz „Projekty i historia”: trzy równe karty o jednym układzie. */
+  {
+    const q = selector => dock.querySelector(selector);
+    const el = (tag, className, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; return node; };
+    const card = (group, title) => {
+      group.classList.add('pf-card');
+      let head = group.querySelector(':scope > h3');
+      if (!head) { head = el('h3', ''); group.prepend(head); }
+      head.textContent = title;
+      return group;
+    };
+    const check = q('#runPreflight')?.closest('.group'), pack = q('#downloadPackage')?.closest('.group'), single = q('#export')?.closest('.group');
+    const reset = q('#reset'), history = q('#undoProject')?.closest('.group');
+    if (reset && history) { reset.className = 'compact-button'; reset.title = 'Przywraca początkową zawartość bieżącej strony'; history.append(reset); }
+    if (check && pack && single) {
+      // Karta ZIP zostaje (jej obsługa szuka przycisku wewnątrz niej) i dostaje pozostałe pliki do druku.
+      const files = pack;
+      const print = q('#downloadPrintPdf'), spec = q('#downloadSpecPdf'), zip = q('#downloadPackage');
+      print.textContent = 'PDF do druku'; print.title = 'PDF CMYK ze spadem, znacznikami cięcia i wykrojnikiem';
+      spec.textContent = 'Specyfikacja PDF';
+      zip.textContent = 'Paczka ZIP'; zip.title = 'PDF CMYK, TIFF CMYK 300 DPI, podgląd SVG i dane projektu';
+      files.querySelector('.zip-note')?.remove();
+      files.append(print, spec, zip, el('p', 'zip-note', 'PDF ze spadem, znacznikami i wykrojnikiem. ZIP: PDF, TIFF 300 DPI, SVG i dane.'));
+      check.querySelector('.zip-note')?.remove();
+      check.append(el('p', 'zip-note', 'Sprawdza bieżącą stronę przed pobraniem plików.'));
+      const pane = q('.pf-pane[data-p="print"]');
+      pane.append(card(check, 'Kontrola przed drukiem'), card(files, 'Pliki do druku'), card(single, 'Pojedyncze pliki'));
+      single.querySelectorAll('button').forEach(button => { button.className = 'compact-button'; });
+      [q('#runPreflight'), print].forEach(button => { button.className = 'compact-button pf-main'; });
+      [spec, zip].forEach(button => { button.className = 'compact-button'; });
+    }
+    const projects = q('#saveProject')?.closest('.group'), guides = q('#guidesVisible')?.closest('.group');
+    if (projects && history && guides) {
+      card(projects, 'Zapisane projekty'); card(history, 'Historia zmian'); card(guides, 'Prowadnice i przyciąganie');
+      q('#saveProject').classList.add('pf-main');
+      q('#deleteProject').classList.add('pf-danger');
+    }
+  }
+
   // Produkty z modelem: render z pliku GLB. Pozostałe: ilustracja kategorii (przerywana ramka).
-  const MODEL_THUMBS = {'1':'plain', '3':'filters', '4':'display24f', '7':'rolls1', '8':'rolls1f'};
-  const DRAWN_THUMBS = {'2':'display', '5':'roll', '6':'roll-filter', '9':'display-roll', '10':'display-roll', '11':'display-roll', '12':'display-roll', '13':'tray', '14':'carbon-paper', '15':'carbon-roll', '16':'display-carbon', '17':'display-carbon', '18':'carbon-pack'};
+  const ICON_THUMBS = {'1':'plain', '2':'display', '3':'filters', '4':'display-filters', '5':'roll-white', '6':'roll-kraft', '7':'roll-white', '8':'roll-filter', '9':'display-roll', '10':'display-roll-kraft', '11':'display-roll', '12':'display-roll-kraft', '16':'display-carbon', '17':'display-carbon'};
+  const DRAWN_THUMBS = {'13':'tray', '14':'carbon-paper', '15':'carbon-roll', '18':'carbon-pack'};
   const decorateProducts = () => {
     products.querySelectorAll('.product').forEach(button => {
       if (button.querySelector('.pf-product-thumb')) return;
       const number = button.querySelector('.num')?.textContent.trim();
-      const model = MODEL_THUMBS[number];
+      const model = ICON_THUMBS[number];
       const img = document.createElement('img');
       img.alt = '';
       img.src = model ? `assets/thumbs/${model}.png` : `assets/thumbs/${DRAWN_THUMBS[number] || 'tray'}.svg`;
       const thumb = document.createElement('span');
       thumb.className = `pf-product-thumb ${model ? 'is-model' : 'is-drawing'}`;
-      thumb.title = model ? 'Render modelu 3D' : 'Ilustracja — model w przygotowaniu';
+      thumb.title = 'Ikona poglądowa';
       thumb.append(img);
       button.prepend(thumb);
     });

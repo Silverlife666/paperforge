@@ -7,7 +7,11 @@
   const label = box.querySelector('[data-pf-part]'), spinButton = box.querySelector('[data-pf-spin]');
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-label', 'Złożone opakowanie z aktualnym nadrukiem. Przeciągnij, aby obrócić.');
-  host.replaceChildren(canvas);
+  host.innerHTML = '<svg class="pf-orbit" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M38 52C8 60 6 84 40 94c30 9 78 10 112 1"/><path d="M164 52c30 8 30 30 4 40"/><path class="head" d="M160 91l-12 4 11 6z"/><path class="head" d="M40 51l-12 0 7 9z"/></svg>';
+  host.append(canvas);
+  const resetButton = box.querySelector('[data-pf-reset]');
+  // Animacja rusza sama; przycisk ją zatrzymuje. Bez ruchu, gdy system o to prosi.
+  let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let engine, scene, camera;
   try {
@@ -42,7 +46,7 @@
   // Render na żądanie: pętla działa tylko podczas przeciągania.
   let dragging = false;
   const dragLoop = () => { if (!dragging) return; camera.update(); render(); requestAnimationFrame(dragLoop); };
-  canvas.addEventListener('pointerdown', () => { stopSpin(); dragging = true; dragLoop(); });
+  canvas.addEventListener('pointerdown', () => { setPlaying(false); dragging = true; dragLoop(); });
   window.addEventListener('pointerup', () => { if (dragging) setTimeout(() => { dragging = false; }, 350); });
 
   function surface(key, w, h) {
@@ -136,7 +140,8 @@
     });
     const [alpha, beta] = VIEWS[which] || VIEWS.default;
     camera.setTarget(min.add(max).scale(.5));
-    camera.radius = max.subtract(min).length() / 2 / Math.sin(camera.fov / 2) * .92;
+    const size = max.subtract(min), flat = size.y < Math.max(size.x, size.z) * .2;
+    camera.radius = size.length() / 2 / Math.sin(camera.fov / 2) * (flat ? .86 : .96);
     // Rewers okładek bletek to wnętrze: widać go dopiero po otwarciu.
     camera.alpha = alpha + (side === 'back' && !isBooklet(which) ? Math.PI : 0); camera.beta = beta;
     if (side === 'back' && which === 'filters') { camera.alpha = -1.9; camera.beta = .75; }
@@ -163,7 +168,7 @@
         m.albedoColor = m.name === 'filtry_edge' ? c.scale(.72) : c;
       });
       current = { which, side: data.side }; signature = next;
-      if (moved) { stopSpin(); frameModel(asset, which, data.side); }
+      if (moved) frameModel(asset, which, data.side);
       const product = window.emburnProducts.byEngine(which), group = window.emburnProducts.group();
       const part = group?.czesci.find(c => c.silnik === which)?.nazwa;
       if (label) label.textContent = part ? 'Część: ' + part : (data.side === 'back' ? (isBooklet(which) ? 'Rewers · wnętrze' : 'Rewers') : 'Awers');
@@ -181,18 +186,28 @@
   }
   const schedule = () => { clearTimeout(timer); timer = setTimeout(update, 220); };
 
-  function stopSpin() { if (spin) cancelAnimationFrame(spin); spin = 0; spinButton?.setAttribute('aria-pressed', 'false'); }
-  spinButton?.addEventListener('click', () => {
-    if (spin) return stopSpin();
-    const from = camera.alpha, t0 = performance.now();
-    spinButton.setAttribute('aria-pressed', 'true');
+  function stopSpin() { if (spin) cancelAnimationFrame(spin); spin = 0; }
+  function startSpin() {
+    if (spin || !playing) return;
+    let last = performance.now();
     const step = now => {
-      const k = Math.min(1, (now - t0) / 4000);
-      camera.alpha = from + Math.PI * 2 * k; render();
-      if (k < 1) spin = requestAnimationFrame(step); else stopSpin();
+      spin = requestAnimationFrame(step);
+      if (now - last < 32) return; // ok. 30 kl./s wystarcza dla miniatury
+      if (!dragging && !box.hidden && current) { camera.alpha += Math.min(now - last, 100) / 12000 * Math.PI * 2; render(); }
+      last = now;
     };
     spin = requestAnimationFrame(step);
+  }
+  function setPlaying(value) {
+    playing = value; spinButton?.setAttribute('aria-pressed', String(value));
+    if (value) startSpin(); else stopSpin();
+  }
+  spinButton?.addEventListener('click', () => setPlaying(!playing));
+  resetButton?.addEventListener('click', async () => {
+    setPlaying(false);
+    if (current) { frameModel(await load(current.which), current.which, current.side); render(); }
   });
+  setPlaying(playing);
 
   ['projectchange', 'paperforge-proof-change', 'click', 'change', 'input', 'pointerup', 'keyup']
     .forEach(type => document.addEventListener(type, schedule, true));
