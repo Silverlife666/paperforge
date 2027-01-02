@@ -380,3 +380,12 @@ body.pf-reference-ui header #pfAdminOpen { order:3; flex:none; margin-right:8px;
 #pfAdminDialog > header h2, #pfAdminDialog > header p { position:static; display:block; line-height:1.35; transform:none; }
 
 body.pf-reference-ui #pfDock .pf-pane[data-p=proj] .pf-card:has(#saveProject) { gap:4px; } body.pf-reference-ui #pfDock .pf-card:has(#saveProject) > .guide-status { order:9; }
+
+/* Pola CMYK pod wyborem koloru */
+.pf-cmyk { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:4px 0 6px; flex:1 0 100%; }
+body.pf-reference-ui .pf-cmyk label { display:flex; flex-direction:column; gap:1px; min-width:0; margin:0; font-size:9px; font-weight:700; text-align:center; }
+body.pf-reference-ui .pf-cmyk input[type=number] { box-sizing:border-box; width:100%; min-width:0; height:24px; margin:0; padding:1px 2px; border:1px solid #9fb3a4; border-radius:4px; background:#fff; color:#14251d; font-size:11px; font-weight:500; text-align:center; -moz-appearance:textfield; appearance:textfield; }
+.pf-cmyk input::-webkit-outer-spin-button, .pf-cmyk input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.pf-cmyk[hidden] { display:none !important; }
+
+.pf-special .pf-cmyk,.tool-dock .pf-cmyk,#pfSpecial .pf-cmyk{max-width:280px}
