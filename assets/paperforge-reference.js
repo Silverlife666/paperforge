@@ -260,3 +260,33 @@
   }
 })();
 
+
+/* Zwijanie listy produktów i minimalizowanie okna podglądu 3D. Wybór jest zapamiętywany w przeglądarce. */
+(() => {
+  const remember = (key, value) => { try { if (value === undefined) return localStorage.getItem(key) === '1'; localStorage.setItem(key, value ? '1' : '0'); } catch { return false; } };
+  function toggle({ key, className, button, icons }) {
+    const apply = on => {
+      document.body.classList.toggle(className, on);
+      button.textContent = on ? icons[1] : icons[0];
+      button.setAttribute('aria-expanded', String(!on));
+      window.dispatchEvent(new Event('resize'));
+    };
+    button.type = 'button';
+    button.addEventListener('click', event => { event.stopPropagation(); const on = !document.body.classList.contains(className); remember(key, on); apply(on); });
+    apply(remember(key));
+  }
+  const products = document.querySelector('aside.products');
+  if (products) {
+    const button = document.createElement('button');
+    button.className = 'pf-side-fold'; button.title = 'Zwiń / rozwiń'; button.setAttribute('aria-label', 'Zwiń lub rozwiń listę produktów');
+    products.prepend(button);
+    toggle({ key: 'paperforge-products-min', className: 'pf-products-min', button, icons: ['◂', '▸'] });
+  }
+  const head = document.querySelector('.pf-project-preview-head');
+  if (head) {
+    const button = document.createElement('button');
+    button.className = 'pf-preview-fold'; button.title = 'Minimalizuj / przywróć'; button.setAttribute('aria-label', 'Minimalizuj lub przywróć podgląd 3D');
+    head.append(button);
+    toggle({ key: 'paperforge-preview-min', className: 'pf-preview-min', button, icons: ['—', '▢'] });
+  }
+})();

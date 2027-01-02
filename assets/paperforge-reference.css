@@ -389,3 +389,22 @@ body.pf-reference-ui .pf-cmyk input[type=number] { box-sizing:border-box; width:
 .pf-cmyk[hidden] { display:none !important; }
 
 .pf-special .pf-cmyk,.tool-dock .pf-cmyk,#pfSpecial .pf-cmyk{max-width:280px}
+
+/* Zwijana lista produktów i minimalizowany podgląd 3D */
+body.pf-reference-ui .products .pf-side-fold { position:sticky; top:0; z-index:2; float:right; width:26px; height:26px; margin:-4px -4px 4px 6px; padding:0; border:1px solid #446c55; border-radius:5px; background:#103126; color:#f6f7ee; font-size:14px; line-height:1; cursor:pointer; }
+body.pf-reference-ui.pf-products-min .products > :not(.pf-side-fold) { display:none!important; }
+body.pf-reference-ui.pf-products-min .products { padding:12px 4px; overflow:hidden; }
+body.pf-reference-ui.pf-products-min .products .pf-side-fold { float:none; display:block; margin:0 auto; }
+body.pf-reference-ui.pf-products-min .products::after { content:'PRODUKTY'; display:block; width:max-content; margin:14px auto 0; writing-mode:vertical-rl; color:#aabdad; font-size:11px; font-weight:700; letter-spacing:.08em; }
+@media(min-width:1151px){ body.pf-reference-ui.pf-products-min .app { grid-template-columns:38px minmax(0,1fr) var(--pf-side)!important; } }
+@media(min-width:681px) and (max-width:1150px){ body.pf-reference-ui.pf-products-min .app { grid-template-columns:38px minmax(0,1fr)!important; } }
+@media(max-width:680px){
+  body.pf-reference-ui.pf-products-min .products { display:flex; align-items:center; gap:10px; }
+  body.pf-reference-ui.pf-products-min .products .pf-side-fold { margin:0; flex:none; }
+  body.pf-reference-ui.pf-products-min .products::after { margin:0; writing-mode:horizontal-tb; }
+}
+body.pf-reference-ui.pf-preview-min .pf-project-preview { width:auto; }
+body.pf-reference-ui.pf-preview-min .pf-project-preview :is(.pf-project-preview-paper,.pf-project-preview-foot,[data-pf-reset]) { display:none; }
+body.pf-reference-ui.pf-preview-min .pf-project-preview-head { border-bottom:0; gap:8px; }
+body.pf-reference-ui.pf-preview-min .editor:not(.view-3d) { padding-right:16px; }
+@media(max-width:950px){ body.pf-reference-ui.pf-preview-min .editor:not(.view-3d) { padding-top:48px; } }
